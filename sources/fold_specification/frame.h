@@ -85,7 +85,9 @@ void fold_frame_recreate(FoldFrame* frame) {
 #define FoldFrame_copy fold_frame_copy
 Error fold_frame_copy(FoldFrame* frame, const FoldFrame* source);
 
+/** Inheritance is fragile and will be invalidated if the source changes */
 void fold_frame_inherit(FoldFrame* frame, const FoldFrame* source);
+
 bool fold_frame_is_inherited(const FoldFrame* frame);
 
 /* ========================================================================= */

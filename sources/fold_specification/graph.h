@@ -157,7 +157,9 @@ void fold_graph_recreate(FoldGraph* graph) {
 #define FoldGraph_copy fold_graph_copy
 Error fold_graph_copy(FoldGraph* graph, const FoldGraph* source);
 
+/** Inheritance is fragile and will be invalidated if the source changes */
 void fold_graph_inherit(FoldGraph* graph, const FoldGraph* source);
+
 bool fold_graph_is_inherited(const FoldGraph* graph);
 
 #endif /* FOLD_SPECIFICATION_GRAPH_H */

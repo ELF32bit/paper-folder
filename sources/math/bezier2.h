@@ -553,7 +553,7 @@ Bezier2 bezier2_extend(Bezier2 c, real distance, Bezier2ExtendSide side) {
 			l01 = vector2_length(p01);
 		}
 
-		Vector2 p01n = vector2_scale(p01, 1.0 / l01);
+		Vector2 p01n = vector2_downscale(p01, l01);
 		extended.p0 = vector2_add(c.p0, vector2_scale(p01n, -distance));
 		extended.p1 = vector2_add(c.p1, vector2_scale(p01n, -distance));
 	}
@@ -567,7 +567,7 @@ Bezier2 bezier2_extend(Bezier2 c, real distance, Bezier2ExtendSide side) {
 			l23 = vector2_length(p23);
 		}
 
-		Vector2 p23n = vector2_scale(p23, 1.0 / l23);
+		Vector2 p23n = vector2_downscale(p23, l23);
 		extended.p3 = vector2_add(c.p3, vector2_scale(p23n, distance));
 		extended.p2 = vector2_add(c.p2, vector2_scale(p23n, distance));
 	}

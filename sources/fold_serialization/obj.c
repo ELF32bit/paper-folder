@@ -98,7 +98,7 @@ Error fold_graph_to_obj(const FoldGraph* graph, void* OBJ,
 					Color* vpc = array_get(&graph->PC, *vpi);
 					Color rgb = color_premultiply_alpha(*vpc);
 
-					f32 w = F32(
+					f32 weight = F32(
 						(U32(color_get_r8(rgb)) << 16) |
 						(U32(color_get_g8(rgb)) << 8) |
 						U32(color_get_b8(rgb))) /
@@ -107,7 +107,7 @@ Error fold_graph_to_obj(const FoldGraph* graph, void* OBJ,
 					fprintf(output_file,
 						"v "_F" "_F" 0.0 "_W"\n",
 						(_FF)(vc->x*s), (_FF)(vc->y*s),
-						(_WW)w);
+						(_WW)weight);
 				}
 			} else {
 				ARRAY_FOR_EACH(&graph->VC, vi, Vector2*, vc) {

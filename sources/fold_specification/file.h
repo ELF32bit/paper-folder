@@ -64,7 +64,10 @@ FoldFrame* fold_file_get_key_frame(const FoldFile* file) {
 	return array_get(&file->frames, 0);
 }
 
+/** Inheritance is fragile and must be updated after changing parents */
 FoldFrame* fold_file_frame_inherit(FoldFile* file, usize index);
+
+/** Inheritance is fragile and must be updated after changing parents */
 void fold_file_frames_inherit(FoldFile* file);
 
 #endif /* FOLD_SPECIFICATION_FILE_H */
