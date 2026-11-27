@@ -1,6 +1,8 @@
 #include "properties.h"
 #include "attributes.h"
 
+#include "math/vector2.h"
+
 usize fold_graph_get_abstract_size(const FoldGraph* graph) {
 	usize size = 0;
 	bool has_size = false;
@@ -15,40 +17,6 @@ usize fold_graph_get_abstract_size(const FoldGraph* graph) {
 	}
 	return has_size ?
 		TRY_SAFE(size + 1) : 0;
-}
-
-AABB2 fold_graph_get_aabb2(const FoldGraph* graph) {
-	AABB2 aabb2 = aabb2_empty();
-	if (fold_graph_is_2D(graph)) {
-		ARRAY_FOR_EACH(&graph->VC, vi, Vector2*, vc) {
-			aabb2 = aabb2_expand(aabb2, *vc);
-		}
-	} else if (fold_graph_is_3D(graph)) {
-		ARRAY_FOR_EACH(&graph->VC, vi, Vector3*, vc) {
-			aabb2 = aabb2_expand(aabb2, (Vector2)
-				{ .x = vc->x, .y = vc->y });
-		}
-	}
-	return aabb2_is_degenerate(aabb2)
-		? aabb2_from_point(vector2_zero())
-		: aabb2;
-}
-
-AABB3 fold_graph_get_aabb3(const FoldGraph* graph) {
-	AABB3 aabb3 = aabb3_empty();
-	if (fold_graph_is_2D(graph)) {
-		ARRAY_FOR_EACH(&graph->VC, vi, Vector2*, vc) {
-			aabb3 = aabb3_expand(aabb3, (Vector3)
-				{ .x = vc->x, .y = vc->y, .z = 0.0 });
-		}
-	} else if (fold_graph_is_3D(graph)) {
-		ARRAY_FOR_EACH(&graph->VC, vi, Vector3*, vc) {
-			aabb3 = aabb3_expand(aabb3, *vc);
-		}
-	}
-	return aabb3_is_degenerate(aabb3)
-		? aabb3_from_point(vector3_zero())
-		: aabb3;
 }
 
 bool fold_graph_is_maekawa_compliant(const FoldGraph* graph) {

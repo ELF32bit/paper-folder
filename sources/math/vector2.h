@@ -63,6 +63,11 @@ static inline Vector2 vector2_scale(Vector2 v, real s) {
 		v.x * s, v.y * s);
 }
 
+static inline Vector2 vector2_downscale(Vector2 v, real s) {
+	return vector2_from_components(
+		v.x / s, v.y / s);
+}
+
 /* ========================================================================= */
 /* Methods                                                                   */
 /* ========================================================================= */

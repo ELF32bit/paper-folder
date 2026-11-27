@@ -23,6 +23,7 @@ int l_fold_file_to_obj_file_meta(lua_State* L) {
 	parameters.disable_materials = lua_toboolean(L, 10);
 	parameters.disable_lines = lua_toboolean(L, 11);
 	parameters.disable_faces = lua_toboolean(L, 12);
+	parameters.disable_comments = lua_toboolean(L, 13);
 
 	Error result = fold_file_to_obj(file,
 		(void*)output_file_path, &parameters);

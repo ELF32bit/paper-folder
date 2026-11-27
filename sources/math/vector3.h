@@ -65,6 +65,11 @@ static inline Vector3 vector3_scale(Vector3 v, real s) {
 		v.x * s, v.y * s, v.z * s);
 }
 
+static inline Vector3 vector3_downscale(Vector3 v, real s) {
+	return vector3_from_components(
+		v.x / s, v.y / s, v.z / s);
+}
+
 /* ========================================================================= */
 /* Methods                                                                   */
 /* ========================================================================= */

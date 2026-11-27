@@ -115,6 +115,20 @@ function command.print_fold_frame_range_error(index, size)
 	return describe.print_fold_frame_range_error(index, size)
 end
 
+function command.validate_fold_frames_arguments(fold, args)
+	if type(args.frames) ~= "table" then return false end
+	local fold_frames_size = fold:get_frames_size()
+	local has_frames = true
+	for _, index in ipairs(args.frames) do
+		if index < 0 or index >= fold_frames_size then
+			command.print_fold_frame_range_error(
+				index, fold_frames_size)
+			has_frames = false
+		end
+	end
+	return has_frames
+end
+
 function command.annotate_fold_frame(fold, frame, index, args)
 	if type(args.frame_author) == "string" then
 		local set, set_error = frame:set_author(args.frame_author)
@@ -153,18 +167,7 @@ function command.execute(args)
 
 	command.annotate_fold(fold, args)
 	if type(args.frames) == "table" then
-		local fold_frames_size, has_frames =
-			fold:get_frames_size(), true
-
-		for _, index in ipairs(args.frames) do
-			if index < 0 or index >= fold_frames_size then
-				has_frames = false
-				command.print_fold_frame_range_error(
-					index, fold_frames_size)
-			end
-		end
-
-		if not has_frames then
+		if not command.validate_fold_frames_arguments(fold, args) then
 			return fold, fold_error
 		end
 

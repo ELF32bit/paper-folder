@@ -14,6 +14,7 @@ struct FoldFileToOBJParameters {
 	bool disable_materials;
 	bool disable_lines;
 	bool disable_faces;
+	bool disable_comments;
 };
 
 Error fold_file_to_obj(FoldFile* file, void* NULLABLE(OBJ),

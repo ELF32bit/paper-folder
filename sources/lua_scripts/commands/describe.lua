@@ -1,5 +1,6 @@
 local command = { name = "describe", group = "Inspection Commands" }
 local from_fold = require("commands.from.fold")
+local validate = require("commands.validate")
 local _FoldFrame_ = require("fold.frame_C")
 local _FoldGraph_ = require("fold.graph_C")
 
@@ -240,7 +241,7 @@ function command.execute(args)
 
 		if args.inherit then
 			args["_is_valid"] =
-				(fold:validate_inherit(true))
+				(validate.validate_fold_file_inherit(fold, true))
 		end
 
 		if args.all then
@@ -262,7 +263,7 @@ function command.execute(args)
 	else
 		if args.inherit then
 			args["_is_valid"] =
-				(fold:validate_inherit(false))
+				(validate.validate_fold_file_inherit(fold, true))
 		end
 
 		if args.all then

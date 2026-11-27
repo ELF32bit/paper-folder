@@ -50,7 +50,7 @@ void fold_file_frame_from_svg_parameters_default(
 		color_from_html("#00ff00ff");
 
 	parameters->J_color = /* TRANSPARENT */
-		color_from_html("#00000040");
+		color_from_html("#c0c0c080");
 
 	parameters->flatness = 0.5;
 	parameters->min_segment_length = 1.0;

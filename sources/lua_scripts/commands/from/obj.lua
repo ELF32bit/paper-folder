@@ -1,4 +1,4 @@
-local command = { name = "from-obj", group = "Conversion From Commands" }
+local command = { name = "from-obj", group = "Conversion From" }
 local from_fold = require("commands.from.fold")
 local to_fold = require("commands.to.fold")
 local FoldFile = require("fold.file_C")
@@ -50,7 +50,10 @@ function command.register(parser)
 		:description("omit lines"),
 
 		convert:flag("--disable_faces")
-		:description("omit faces")
+		:description("omit faces"),
+
+		convert:flag("--disable_comments")
+		:description("omit comments")
 	)
 
 	return convert
@@ -72,7 +75,8 @@ function command.fold_from_obj_file(args)
 			args.disable_normals,
 			args.disable_materials,
 			args.disable_lines,
-			args.disable_faces)
+			args.disable_faces,
+			args.disable_comments)
 
 	if fold == nil then command.ERROR(fold_error) end
 	return fold, fold_error

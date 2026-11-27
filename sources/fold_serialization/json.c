@@ -366,7 +366,8 @@ Error _encode_json_bool(yyjson_mut_doc* json, yyjson_mut_val* object,
 static
 Error fold_frame_metadata_to_json(const FoldFrameMetadata* metadata, void* JSON, void* Object) {
 	yyjson_mut_doc* json = JSON; yyjson_mut_val* object = Object;
-	TRY(_encode_json_bool(json, object, &metadata->is_simulated, "frame"ME_"simulated"));
+	TRY(_encode_json_string(json, object, &metadata->custom_data, "frame_"ME_"metadata"));
+	TRY(_encode_json_bool(json, object, &metadata->is_simulated, "frame_"ME_"simulated"));
 	return OK;
 }
 

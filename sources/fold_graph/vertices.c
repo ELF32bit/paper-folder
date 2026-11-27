@@ -3,6 +3,7 @@
 #include "properties.h"
 #include "edges.h"
 
+#include "math/vector2.h"
 #include <stdlib.h>
 
 struct WeightedIndex { usize index; real weight; };

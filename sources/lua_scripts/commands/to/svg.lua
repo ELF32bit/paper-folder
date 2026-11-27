@@ -1,4 +1,4 @@
-local command = { name = "to-svg", group = "Conversion To Commands" }
+local command = { name = "to-svg", group = "Conversion To" }
 local from_fold = require("commands.from.fold")
 local validate = require("commands.validate")
 local describe = require("commands.describe")
@@ -53,7 +53,7 @@ function command.register(parser)
 		:target("disable_vertices_color"),
 
 		convert:option("--vertices_scale"):argname("<float>")
-		:description("vertices scale")
+		:description("scale vertices")
 		:convert(tonumber)
 		:default("1.0")
 		:show_default(true)
@@ -61,7 +61,7 @@ function command.register(parser)
 
 	convert:group("Edges Options",
 		convert:flag("--disable_edges")
-		:description("omit creases lines"),
+		:description("omit edges creases"),
 
 		convert:flag("--enable_edges_indices")
 		:description("write edges array indices")
@@ -76,7 +76,7 @@ function command.register(parser)
 		:target("enable_edges_length"),
 
 		convert:option("--edges_scale"):argname("<float>")
-		:description("edges annotations scale")
+		:description("scale edges annotations")
 		:convert(tonumber)
 		:default("1.0")
 		:show_default(true)
@@ -122,7 +122,7 @@ function command.register(parser)
 
 		convert:option("--J"):argname("<html>")
 		:description("join crease color")
-		:default("#00000040")
+		:default("#c0c0c080")
 		:show_default(true)
 		:target("J_color")
 	)
@@ -242,7 +242,7 @@ function command.register(parser)
 		:target("enable_faces_material"),
 
 		convert:option("--faces_scale"):argname("<float>")
-		:description("faces annotations scale")
+		:description("scale faces annotations")
 		:convert(tonumber)
 		:default("1.0")
 		:show_default(true)
@@ -287,6 +287,17 @@ end
 
 function command.print_fold_frame_range_error(index, size)
 	return describe.print_fold_frame_range_error(index, size)
+end
+
+function command.validate_fold_frame_argument(fold, args)
+	if type(args.frame) ~= "number" then return false end
+	local fold_frames_size = fold:get_frames_size()
+	if args.frame < 0 or args.frame >= fold_frames_size then
+		command.print_fold_frame_range_error(
+			args.frame, fold_frames_size)
+		return false
+	end
+	return true
 end
 
 function command.fold_to_svg_file(fold, args)
@@ -350,19 +361,11 @@ function command.execute(args)
 	local fold, fold_error =
 		from_fold.fold_from_input_args(args)
 
-	if type(args.frame) == "number" then
-		local fold_frames_size = fold:get_frames_size()
-		if args.frame < 0 or args.frame >= fold_frames_size then
-			command.print_fold_frame_range_error(
-				args.frame, fold_frames_size)
-			return fold, fold_error
-		end
+	if not command.validate_fold_frame_argument(fold, args) then
+		return fold, fold_error
 	end
 
-	local is_valid, _ =
-		validate.validate_fold_file(fold, true)
-
-	if not is_valid then
+	if not (validate.validate_fold_file(fold, true)) then
 		validate.print_fold_validation_failure(args.input)
 		return fold, fold_error
 	end

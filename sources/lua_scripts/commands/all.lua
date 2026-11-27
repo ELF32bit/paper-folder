@@ -4,6 +4,12 @@ local argformat = require("argformat")
 
 local commands = {
 	(require("commands.generate")),
+	(require("commands.convert2D")),
+	(require("commands.convert3D")),
+	(require("commands.transform2D")),
+	(require("commands.transform3D")),
+	(require("commands.triangulate")),
+	(require("commands.clear")),
 	(require("commands.from.fold")),
 	(require("commands.from.json")),
 	(require("commands.from.svg")),

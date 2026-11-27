@@ -101,8 +101,9 @@ Error fold_file_validate_inherit(FoldFile* file, bool* is,
 	return OK;
 }
 
-Error fold_file_validate(FoldFile* file, bool* is,
-	String* NULLABLE(errors))
+static inline
+Error _fold_file_validate(FoldFile* file, bool* is,
+	String* NULLABLE(errors), bool inherited)
 {
 	*is = false;
 	bool are_frames = true;
@@ -114,9 +115,15 @@ Error fold_file_validate(FoldFile* file, bool* is,
 		STRING_CREATE(frame_errors);
 		bool is_frame = true;
 
-		TRY_OR_ELSE(fold_frame_validate(frame, &is_frame,
-			(errors != NULL) ? &frame_errors : NULL),
-				string_destroy(&frame_errors));
+		if NOT(inherited) {
+			TRY_OR_ELSE(fold_frame_validate(frame, &is_frame,
+				(errors != NULL) ? &frame_errors : NULL),
+					string_destroy(&frame_errors));
+		} else {
+			TRY_OR_ELSE(fold_frame_validate_inherited(frame, &is_frame,
+				(errors != NULL) ? &frame_errors : NULL),
+					string_destroy(&frame_errors));
+		}
 
 		if NOT(is_frame) {
 			if (errors != NULL) {
@@ -138,4 +145,16 @@ Error fold_file_validate(FoldFile* file, bool* is,
 
 	*is = are_frames;
 	return OK;
+}
+
+Error fold_file_validate(FoldFile* file, bool* is,
+	String* NULLABLE(errors))
+{
+	return _fold_file_validate(file, is, errors, false);
+}
+
+Error fold_file_validate_inherited(FoldFile* file, bool* is,
+	String* NULLABLE(errors))
+{
+	return _fold_file_validate(file, is, errors, true);
 }

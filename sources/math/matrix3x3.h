@@ -115,15 +115,14 @@ static inline Matrix3x3 matrix3x3_inverse(Matrix3x3 m) {
 	if (ABS(determinant) < MATRIX3X3_EPSILON)
 		return matrix3x3_identity();
 
-	determinant = 1.0 / determinant;
 	Vector3 X = vector3_from_components(x.x, y.x, z.x);
 	Vector3 Y = vector3_from_components(x.y, y.y, z.y);
 	Vector3 Z = vector3_from_components(x.z, y.z, z.z);
 
 	return matrix3x3_from_columns(
-		vector3_scale(X, determinant),
-		vector3_scale(Y, determinant),
-		vector3_scale(Z, determinant));
+		vector3_downscale(X, determinant),
+		vector3_downscale(Y, determinant),
+		vector3_downscale(Z, determinant));
 }
 
 /* ========================================================================= */

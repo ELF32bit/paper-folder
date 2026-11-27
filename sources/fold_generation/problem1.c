@@ -2,13 +2,15 @@
 
 #include "fold_graph/vertices.h"
 #include "fold_graph/properties.h"
+
+#include "math/vector2.h"
 #include "definitions/constants.h"
 
 #undef REAL
 #define REAL double
 #include "triangle.h"
 
-struct GenerationParameters {
+struct GenerationContext {
 	union {
 		struct LFFParameters parameters;
 		struct {
@@ -73,22 +75,22 @@ void _triangulateio_destroy(struct triangulateio* io) {
 
 static inline
 Error generate_fold_graph_step6(FoldGraph* graph,
-	struct GenerationParameters* parameters)
+	struct GenerationContext* context)
 {
-	parameters->success =
+	context->success =
 		fold_graph_is_kawasaki_compliant(
-			graph, parameters->kawasaki_error);
+			graph, context->kawasaki_error);
 	return OK;
 }
 
 static inline
 Error generate_fold_graph_step5(FoldGraph* graph,
-	struct GenerationParameters* parameters)
+	struct GenerationContext* context)
 {
 	TRY(fold_graph_VV_from_EV(graph, true));
 	TRY(fold_graph_VE_from_VV(graph, NULL));
 
-	RNG* rng = parameters->rng;
+	RNG* rng = context->rng;
 	FoldGraphEdgeAssignment assignments[3] = {
 		FOLD_GRAPH_EDGE_ASSIGNMENT_MOUNTAIN,
 		FOLD_GRAPH_EDGE_ASSIGNMENT_VALLEY,
@@ -105,13 +107,13 @@ Error generate_fold_graph_step5(FoldGraph* graph,
 		is_valid = NOT(fold_graph_has_unassigned_vertices(graph));
 	}
 
-	TRY(generate_fold_graph_step6(graph, parameters));
+	TRY(generate_fold_graph_step6(graph, context));
 	return OK;
 }
 
 static inline
 Error generate_fold_graph_step4(FoldGraph* graph,
-	struct GenerationParameters* parameters)
+	struct GenerationContext* context)
 {
 	struct triangulateio in;
 	struct triangulateio out;
@@ -179,13 +181,13 @@ Error generate_fold_graph_step4(FoldGraph* graph,
 
 	_triangulateio_destroy(&out);
 	if NOT(is_real) free(in.pointlist);
-	TRY(generate_fold_graph_step5(graph, parameters));
+	TRY(generate_fold_graph_step5(graph, context));
 	return OK;
 }
 
 static inline
 Error generate_fold_graph_step3(FoldGraph* graph,
-	struct GenerationParameters* parameters)
+	struct GenerationContext* context)
 {
 	SET_CREATE(set, usize);
 	set.hash = usize_hash_identity;
@@ -199,8 +201,8 @@ Error generate_fold_graph_step3(FoldGraph* graph,
 	usize unique_boundary_vertices = 0;
 	usize unique_interior_vertices = 0;
 	ARRAY_FOR_EACH(&graph->VC, vi, Vector2*, vc) {
-		isize ix = ISIZE(vc->x / parameters->cell_size);
-		isize iy = ISIZE(vc->y / parameters->cell_size);
+		isize ix = ISIZE(vc->x / context->cell_size);
+		isize iy = ISIZE(vc->y / context->cell_size);
 
 		bool is_duplicate = false;
 		for (int dx = -1; dx <= 1; dx++) {
@@ -240,30 +242,30 @@ Error generate_fold_graph_step3(FoldGraph* graph,
 	graph->VC = unique_vertices;
 
 	if (unique_boundary_vertices <
-		parameters->min_boundary_vertices) {
+		context->min_boundary_vertices) {
 		return OK;
 	}
 	if (unique_interior_vertices <
-		parameters->min_interior_vertices) {
+		context->min_interior_vertices) {
 		return OK;
 	}
 
-	TRY(generate_fold_graph_step4(graph, parameters));
+	TRY(generate_fold_graph_step4(graph, context));
 	return OK;
 }
 
 static inline
 Error generate_fold_graph_step2(FoldGraph* graph,
-	struct GenerationParameters* parameters)
+	struct GenerationContext* context)
 {
-	RNG* rng = parameters->rng;
+	RNG* rng = context->rng;
 	usize n1 = random_usize_in_range(rng,
-		parameters->min_boundary_vertices,
-		parameters->max_boundary_vertices);
+		context->min_boundary_vertices,
+		context->max_boundary_vertices);
 	usize n2 = random_usize_in_range(rng,
-		parameters->min_interior_vertices,
-		parameters->max_interior_vertices);
-	real offset = parameters->boundary_offset;
+		context->min_interior_vertices,
+		context->max_interior_vertices);
+	real offset = context->boundary_offset;
 
 	usize old_size = graph->VC.size;
 	TRY_ADD(old_size, n1); TRY_ADD(old_size + n1, n2);
@@ -293,20 +295,20 @@ Error generate_fold_graph_step2(FoldGraph* graph,
 		array_set(&graph->VC, index, &v);
 	}
 
-	TRY(generate_fold_graph_step3(graph, parameters));
+	TRY(generate_fold_graph_step3(graph, context));
 	return OK;
 }
 
 static inline
 Error generate_fold_graph(FoldGraph* graph,
-	struct GenerationParameters* parameters)
+	struct GenerationContext* context)
 {
 	TRY(array_resize(&graph->VC, 4));
 	ARRAY_SET(&graph->VC, 0, Vector2, { .x = 0.0, .y = 0.0 });
 	ARRAY_SET(&graph->VC, 1, Vector2, { .x = 1.0, .y = 0.0 });
 	ARRAY_SET(&graph->VC, 2, Vector2, { .x = 1.0, .y = 1.0 });
 	ARRAY_SET(&graph->VC, 3, Vector2, { .x = 0.0, .y = 1.0 });
-	TRY(generate_fold_graph_step2(graph, parameters));
+	TRY(generate_fold_graph_step2(graph, context));
 	return OK;
 }
 
@@ -321,23 +323,24 @@ Error fold_generate_locally_flat_foldable(FoldFile* file,
 	FoldGraph* graph = &key_frame->graph;
 	graph->VC.element_size = sizeof(Vector2);
 
-	struct GenerationParameters p = { .parameters = *parameters };
-	p.min_boundary_vertices = CLAMP(p.min_boundary_vertices, 4, USIZE_MAX) - 4;
-	p.max_boundary_vertices = CLAMP(p.max_boundary_vertices, 4, USIZE_MAX) - 4;
-	p.max_boundary_vertices = MAX(p.min_boundary_vertices, p.max_boundary_vertices);
-	p.max_interior_vertices = MAX(p.min_interior_vertices, p.max_interior_vertices);
-	p.boundary_offset = CLAMP(p.boundary_offset, 0.0, 0.5);
-	p.cell_size = CLAMP(p.cell_size, 1.0 / 1024.0, 0.25);
+	struct GenerationContext c;
+	c.parameters = *parameters;
 
-	p.kawasaki_error = REAL_RADIANS(p.kawasaki_error);
-	p.kawasaki_error = CLAMP(p.kawasaki_error, VECTOR2_EPSILON, REAL_MAX);
+	c.min_boundary_vertices = CLAMP(c.min_boundary_vertices, 4, USIZE_MAX) - 4;
+	c.max_boundary_vertices = CLAMP(c.max_boundary_vertices, 4, USIZE_MAX) - 4;
+	c.max_boundary_vertices = MAX(c.min_boundary_vertices, c.max_boundary_vertices);
+	c.max_interior_vertices = MAX(c.min_interior_vertices, c.max_interior_vertices);
+	c.boundary_offset = CLAMP(c.boundary_offset, 0.0, 0.5);
+	c.cell_size = CLAMP(c.cell_size, 1.0 / 1024.0, 0.25);
+	c.kawasaki_error = REAL_RADIANS(c.kawasaki_error);
+	c.kawasaki_error = CLAMP(c.kawasaki_error, VECTOR2_EPSILON, REAL_MAX);
 
-	p.rng = NULL;
-	random_set_seed(p.rng, p.seed);
-	p.success = false;
+	c.rng = NULL;
+	random_set_seed(c.rng, c.seed);
+	c.success = false;
 
-	while NOT(p.success) {
-		TRY(generate_fold_graph(graph, &p));
+	while NOT(c.success) {
+		TRY(generate_fold_graph(graph, &c));
 	}
 
 	return OK;

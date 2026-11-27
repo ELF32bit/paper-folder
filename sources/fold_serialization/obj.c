@@ -98,24 +98,22 @@ Error fold_graph_to_obj(const FoldGraph* graph, void* OBJ,
 					Color* vpc = array_get(&graph->PC, *vpi);
 					Color rgb = color_premultiply_alpha(*vpc);
 
-					f32 w = F32(
+					f32 weight = F32(
 						(U32(color_get_r8(rgb)) << 16) |
 						(U32(color_get_g8(rgb)) << 8) |
 						U32(color_get_b8(rgb))) /
 						F32(0xFFFFFF);
 
-					fprintf(output_file,
-						"v "_F" "_F" 0.0 "_W"\n",
+					fprintf(output_file, "v "_F" "_F" 0.0 "_W"\n",
 						(_FF)(vc->x*s), (_FF)(vc->y*s),
-						(_WW)w);
+						(_WW)weight);
 				}
 			} else {
 				ARRAY_FOR_EACH(&graph->VC, vi, Vector2*, vc) {
 					usize* vpi = array_get(&graph->VP, vi);
 					Color* vpc = array_get(&graph->PC, *vpi);
 					Color rgb = color_premultiply_alpha(*vpc);
-					fprintf(output_file,
-						"v "_F" "_F" 0.0 "_W" "_W" "_W"\n",
+					fprintf(output_file, "v "_F" "_F" 0.0 "_W" "_W" "_W"\n",
 						(_FF)(vc->x*s), (_FF)(vc->y*s),
 						(_WW)rgb.r, (_WW)rgb.g, (_WW)rgb.b);
 				}
@@ -144,24 +142,22 @@ Error fold_graph_to_obj(const FoldGraph* graph, void* OBJ,
 					Color* vpc = array_get(&graph->PC, *vpi);
 					Color rgb = color_premultiply_alpha(*vpc);
 
-					f32 w = F32(
+					f32 weight = F32(
 						(U32(color_get_r8(rgb)) << 16) |
 						(U32(color_get_g8(rgb)) << 8) |
 						U32(color_get_b8(rgb))) /
 						F32(0xFFFFFF);
 
-					fprintf(output_file,
-						"v "_F" "_F" "_F" "_W"\n",
+					fprintf(output_file, "v "_F" "_F" "_F" "_W"\n",
 						(_FF)(vc->x*s), (_FF)(vc->y*s), (_FF)(vc->z*s),
-						(_WW)w);
+						(_WW)weight);
 				}
 			} else {
 				ARRAY_FOR_EACH(&graph->VC, vi, Vector3*, vc) {
 					usize* vpi = array_get(&graph->VP, vi);
 					Color* vpc = array_get(&graph->PC, *vpi);
 					Color rgb = color_premultiply_alpha(*vpc);
-					fprintf(output_file,
-						"v "_F" "_F" "_F" "_W" "_W" "_W"\n",
+					fprintf(output_file, "v "_F" "_F" "_F" "_W" "_W" "_W"\n",
 						(_FF)(vc->x*s), (_FF)(vc->y*s), (_FF)(vc->z*s),
 						(_WW)rgb.r, (_WW)rgb.g, (_WW)rgb.b);
 				}
@@ -172,8 +168,7 @@ Error fold_graph_to_obj(const FoldGraph* graph, void* OBJ,
 	if NOT(object->parameters->disable_textures) {
 		if NOT(object->TC_inherit) {
 			ARRAY_FOR_EACH(&graph->TC, _, Vector2*, vt) {
-				fprintf(output_file,
-					"vt "_F" "_F"\n",
+				fprintf(output_file, "vt "_F" "_F"\n",
 					(_FF)vt->x, (_FF)vt->y);
 			}
 		}
@@ -182,8 +177,7 @@ Error fold_graph_to_obj(const FoldGraph* graph, void* OBJ,
 	if NOT(object->parameters->disable_normals) {
 		if NOT(object->NC_inherit) {
 			ARRAY_FOR_EACH(&graph->NC, _, Vector3*, vn) {
-				fprintf(output_file,
-					"vn "_F" "_F" "_F"\n",
+				fprintf(output_file, "vn "_F" "_F" "_F"\n",
 					(_FF)vn->x, (_FF)vn->y, (_FF)vn->z);
 			}
 		}
@@ -198,10 +192,30 @@ Error fold_graph_to_obj(const FoldGraph* graph, void* OBJ,
 
 		ARRAY_FOR_EACH(&graph->EV, ei, FoldGraphEdge*, ev) {
 			if NOT(object->parameters->disable_materials) {
+				bool has_material = (graph->EA.size != 0) ||
+					(NOT(object->parameters->disable_comments)
+						&& (graph->EFA.size != 0));
+
+				if (has_material) {
+					fprintf(output_file, "usemtl ");
+				}
+
 				if (graph->EA.size != 0) {
 					char* material = array_get(&graph->EA, ei);
-					fprintf(output_file, "usemtl %.*s\n",
+					fprintf(output_file, "%.*s",
 						(int)graph->EA.element_size, material);
+				}
+
+				if NOT(object->parameters->disable_comments) {
+					if (graph->EFA.size != 0) {
+						real* efa = array_get(&graph->EFA, ei);
+						fprintf(output_file, "#"_W,
+							(_WW)(*efa));
+					}
+				}
+
+				if (has_material) {
+					fprintf(output_file, "\n");
 				}
 			}
 

@@ -10,6 +10,7 @@ typedef int (*ArraySortFunction)(const void*, const void*);
 
 typedef struct Array {
 	usize size;
+	/* ... */
 	void* data;
 	usize capacity;
 	usize element_size;
@@ -144,9 +145,13 @@ void array_shift(Array* array, isize shift) {
 /* Sorting                                                                   */
 /* ========================================================================= */
 
-void array_sort(Array* array, ArraySortFunction compare);
 void array_sort_range(Array* array, usize start, usize end,
 	ArraySortFunction compare);
+
+static inline
+void array_sort(Array* array, ArraySortFunction compare) {
+	array_sort_range(array, 0, array->size, compare);
+}
 
 /* ========================================================================= */
 /* Iterators & Traversal                                                     */

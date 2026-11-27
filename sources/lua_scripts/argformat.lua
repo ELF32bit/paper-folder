@@ -19,15 +19,20 @@ end
 local function format_custom_help_message(parser)
 	local help = parser:get_help()
 
+	-- changing indentation from 3 to 2 spaces
 	help = help:gsub("\n   %f[%S]", "\n  ")
+
+	-- adding description group
 	help = help:gsub("\n\n([^\n]*)\n\n",
 		"\n\nDescription:\n  %1\n\n")
 
+	-- finding help description margin
 	local help_prefix = help:match(
 		"\n([^\n]+)show this help message and exit")
 	local HELP_DESCRIPTION_MARGIN = (help_prefix
 		and #help_prefix or (25 - 1))
 
+	-- fixing options formatting
 	help = help:gsub(
 		"\n%s+(-%S[^\n]*)," ..
 		"%s*([^%s%-][^\n]*)\n" ..
@@ -39,8 +44,9 @@ local function format_custom_help_message(parser)
 				description)
 		end)
 
-	help = help:gsub("\n(%S[^\n]*):",
-		("\n%s%%1%s:"):format(BOLD, RESET))
+	-- making option groups bold
+	help = help:gsub("\n(%S[^\n]*):\n",
+		("\n%s%%1%s:\n"):format(BOLD, RESET))
 
 	return help
 end

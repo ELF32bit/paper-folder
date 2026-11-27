@@ -10,7 +10,7 @@ struct FoldFileFrameToSVGParameters {
 	usize abstract_seed;
 	Color B_color, M_color, V_color, F_color, U_color, C_color, J_color;
 	f32 B_scale, M_scale, V_scale, F_scale, U_scale, C_scale, J_scale;
-	u8 B_order, M_order, V_order, F_order, U_order, C_order, J_order;
+	isize B_order, M_order, V_order, F_order, U_order, C_order, J_order;
 
 	f32 image_min_size;
 	f32 image_grow_size;
@@ -62,7 +62,7 @@ void fold_file_frame_to_svg_parameters_default(
 		color_from_html("#00ff00ff");
 
 	parameters->J_color = /* TRANSPARENT */
-		color_from_html("#00000040");
+		color_from_html("#c0c0c080");
 
 	parameters->B_scale = 1.25;
 	parameters->M_scale = 1.0;

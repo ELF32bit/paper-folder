@@ -1,4 +1,4 @@
-local command = { name = "to-obj", group = "Conversion To Commands" }
+local command = { name = "to-obj", group = "Conversion To" }
 local from_fold = require("commands.from.fold")
 local validate = require("commands.validate")
 
@@ -50,7 +50,10 @@ function command.register(parser)
 		:description("omit lines"),
 
 		convert:flag("--disable_faces")
-		:description("omit faces")
+		:description("omit faces"),
+
+		convert:flag("--disable_comments")
+		:description("omit comments")
 	)
 
 	return convert
@@ -68,7 +71,8 @@ function command.fold_to_obj_file(fold, args)
 			args.disable_normals,
 			args.disable_materials,
 			args.disable_lines,
-			args.disable_faces)
+			args.disable_faces,
+			args.disable_comments)
 
 	if obj == false then command.ERROR(obj_error) end
 	return obj, obj_error
@@ -78,10 +82,7 @@ function command.execute(args)
 	local fold, fold_error =
 		from_fold.fold_from_input_args(args)
 
-	local is_valid, _ =
-		validate.validate_fold_file(fold, true)
-
-	if not is_valid then
+	if not (validate.validate_fold_file(fold, true)) then
 		validate.print_fold_validation_failure(args.input)
 		return fold, fold_error
 	end

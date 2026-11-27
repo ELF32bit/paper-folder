@@ -10,17 +10,17 @@
 
 u8 hash_u8(u8 a);
 
-/* Collision-free when (a, b) <= 15 */
+/** Collision-free when (a, b) <= 15 */
 u8 hash_u8_pack2(u8 a, u8 b);
 
 u8 hash_u8_mix2(u8 a, u8 b);
 
-/* Collision-free when (a, b <= 7, c <= 3) */
+/** Collision-free when (a, b <= 7, c <= 3) */
 u8 hash_u8_pack3(u8 a, u8 b, u8 c);
 
 u8 hash_u8_mix3(u8 a, u8 b, u8 c);
 
-/* Collision-free when (a, b, c, d) <= 3 */
+/** Collision-free when (a, b, c, d) <= 3 */
 u8 hash_u8_pack4(u8 a, u8 b, u8 c, u8 d);
 
 u8 hash_u8_mix4(u8 a, u8 b, u8 c, u8 d);
@@ -31,17 +31,17 @@ u8 hash_u8_mix4(u8 a, u8 b, u8 c, u8 d);
 
 u16 hash_u16(u16 a);
 
-/* Collision-free when (a, b) <= 255 */
+/** Collision-free when (a, b) <= 255 */
 u16 hash_u16_pack2(u16 a, u16 b);
 
 u16 hash_u16_mix2(u16 a, u16 b);
 
-/* Collision-free when (a, b, c) <= 31 */
+/** Collision-free when (a, b, c) <= 31 */
 u16 hash_u16_pack3(u16 a, u16 b, u16 c);
 
 u16 hash_u16_mix3(u16 a, u16 b, u16 c);
 
-/* Collision-free when (a, b, c, d) <= 15 */
+/** Collision-free when (a, b, c, d) <= 15 */
 u16 hash_u16_pack4(u16 a, u16 b, u16 c, u16 d);
 
 u16 hash_u16_mix4(u16 a, u16 b, u16 c, u16 d);
@@ -52,17 +52,17 @@ u16 hash_u16_mix4(u16 a, u16 b, u16 c, u16 d);
 
 u32 hash_u32(u32 a);
 
-/* Collision-free when (a, b) <= 65535 */
+/** Collision-free when (a, b) <= 65535 */
 u32 hash_u32_pack2(u32 a, u32 b);
 
 u32 hash_u32_mix2(u32 a, u32 b);
 
-/* Collision-free when (a, b, c) <= 1023 */
+/** Collision-free when (a, b, c) <= 1023 */
 u32 hash_u32_pack3(u32 a, u32 b, u32 c);
 
 u32 hash_u32_mix3(u32 a, u32 b, u32 c);
 
-/* Collision-free when (a, b, c, d) <= 255 */
+/** Collision-free when (a, b, c, d) <= 255 */
 u32 hash_u32_pack4(u32 a, u32 b, u32 c, u32 d);
 
 u32 hash_u32_mix4(u32 a, u32 b, u32 c, u32 d);
@@ -73,17 +73,17 @@ u32 hash_u32_mix4(u32 a, u32 b, u32 c, u32 d);
 
 u64 hash_u64(u64 a);
 
-/* Collision-free when (a, b) <= 4294967295 */
+/** Collision-free when (a, b) <= 4294967295 */
 u64 hash_u64_pack2(u64 a, u64 b);
 
 u64 hash_u64_mix2(u64 a, u64 b);
 
-/* Collision-free when (a, b, c) <= 2097151 */
+/** Collision-free when (a, b, c) <= 2097151 */
 u64 hash_u64_pack3(u64 a, u64 b, u64 c);
 
 u64 hash_u64_mix3(u64 a, u64 b, u64 c);
 
-/* Collision-free when (a, b, c, d) <= 65535 */
+/** Collision-free when (a, b, c, d) <= 65535 */
 u64 hash_u64_pack4(u64 a, u64 b, u64 c, u64 d);
 
 u64 hash_u64_mix4(u64 a, u64 b, u64 c, u64 d);

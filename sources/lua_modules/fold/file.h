@@ -73,6 +73,8 @@ int l_fold_file_frames_inherit_meta(lua_State* L);
 /* ========================================================================= */
 
 int l_fold_file_validate_inherit_meta(lua_State* L);
+
 int l_fold_file_validate_meta(lua_State* L);
+int l_fold_file_validate_inherited_meta(lua_State* L);
 
 #endif /* LUA_MODULES_FOLD_FILE_H */

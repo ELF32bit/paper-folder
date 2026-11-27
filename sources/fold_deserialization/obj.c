@@ -8,11 +8,14 @@
 #include "math/vector3.h"
 #include "collections/map.h"
 
+#include <string.h>
+
 struct TinyObjectStreamingContext {
 	const struct FoldFileFromOBJParameters* parameters;
 	Map* unique_paint_colors;
 	Map* unique_material_names;
 	char active_edge_assignment;
+	real active_edge_fold_angle;
 	usize active_face_material;
 	bool has_vertex_colors;
 	bool has_texcoords;
@@ -170,26 +173,62 @@ void _tiny_obj_usemtl(void* context,
 	if IS_ERROR(c->error) return;
 	(void)material_id;
 
-	if (name == NULL || name[0] == '\0') {
+	if (name == NULL) {
 		c->active_edge_assignment = '\0';
+		c->active_edge_fold_angle = 0.0;
 		c->active_face_material = FOLD_GRAPH_NULL;
 		return;
 	}
 
-	usize hash = hash_string_raw(name);
+	FoldFrame* key_frame = fold_file_get_key_frame(c->file);
+	char material_name[key_frame->graph.MN.element_size];
+	const char* comment = strchr(name, '#');
+
+	usize length = (comment != NULL) ?
+		USIZE(comment - name) : strlen(name);
+	length = MIN(length, BUFFER_SIZE(material_name) - 1);
+	snprintf(material_name, BUFFER_SIZE(material_name),
+		"%.*s", (int)length, name);
+
+	c->active_edge_assignment = material_name[0];
+	if NOT(c->parameters->disable_comments) {
+		bool has_fold_angle = false;
+
+		if (comment != NULL) {
+			char* ending = NULL;
+			real fold_angle = REAL(strtod(TRY_SAFE(comment + 1), &ending));
+			if (ending != TRY_SAFE(comment + 1) && (*ending) == '\0') {
+				c->active_edge_fold_angle = fold_angle;
+				has_fold_angle = true;
+			}
+		}
+
+		if NOT(has_fold_angle) {
+			c->active_edge_fold_angle =
+				(c->active_edge_assignment ==
+					FOLD_GRAPH_EDGE_ASSIGNMENT_VALLEY) ? 180.0
+				: (c->active_edge_assignment ==
+					FOLD_GRAPH_EDGE_ASSIGNMENT_MOUNTAIN) ? -180.0
+				: 0.0;
+		}
+	}
+
+	if (c->active_edge_assignment == '\0') {
+		c->active_face_material = FOLD_GRAPH_NULL;
+		return;
+	}
+
+	usize hash = hash_string_raw(material_name);
 	if NOT(map_has(c->unique_material_names, &hash)) {
 		c->error = map_add(c->unique_material_names, &hash,
 			&c->unique_material_names->size);
 		if IS_ERROR(c->error) return;
 
-		FoldFrame* key_frame = fold_file_get_key_frame(c->file);
-		STRING_BUFFER_RAW(name, buffer, key_frame->graph.MN.element_size);
-		c->error = array_append(&key_frame->graph.MN, buffer);
+		c->error = array_append(&key_frame->graph.MN, material_name);
 		if IS_ERROR(c->error) return;
 	}
 
 	usize* index = MAP_GET(c->unique_material_names, &hash);
-	c->active_edge_assignment = name[0];
 	c->active_face_material = *index;
 }
 
@@ -223,6 +262,12 @@ void _tiny_obj_line(void* context,
 		if NOT(c->parameters->disable_materials) {
 			c->error = array_append(&frame->graph.EA, &assignment);
 			if IS_ERROR(c->error) return;
+
+			if NOT(c->parameters->disable_comments) {
+				c->error = array_append(&frame->graph.EFA,
+					&c->active_edge_fold_angle);
+				if IS_ERROR(c->error) return;
+			}
 		}
 	}
 }
@@ -310,6 +355,7 @@ Error fold_file_from_obj(FoldFile* file, void* OBJ,
 	context.unique_paint_colors = &unique_paint_colors;
 	context.unique_material_names = &unique_material_names;
 	context.active_edge_assignment = '\0';
+	context.active_edge_fold_angle = 0.0;
 	context.active_face_material = FOLD_GRAPH_NULL;
 	context.has_vertex_colors = false;
 	context.has_texcoords = false;

@@ -6,7 +6,6 @@
 #include "math/vector2.h"
 #include "math/vector3.h"
 
-#include <string.h>
 #include <ctype.h>
 
 #define GE_ ""
@@ -483,6 +482,7 @@ Error _parse_json_bool(yyjson_val* object,
 static
 Error fold_frame_metadata_from_json(FoldFrameMetadata* metadata, void* JSON, void* Object) {
 	(void)JSON; yyjson_val* object = Object;
+	TRY(_parse_json_string(object, &metadata->custom_data, "frame_"ME_"metadata"));
 	TRY(_parse_json_bool(object, &metadata->is_simulated, "frame_"ME_"simulated"));
 	return OK;
 }

@@ -17,6 +17,11 @@ function command.register(parser)
 	validate:argument("input"):args("?")
 		:description("path to the FOLD source")
 
+	validate:group("Options",
+		validate:flag("-i --inherit")
+		:description("inherit frames")
+	)
+
 	return validate
 end
 
@@ -49,16 +54,30 @@ function command.print_fold_validation_errors(errors)
 	end
 end
 
+function command.validate_fold_file_inherit(fold, silent)
+	return fold:validate_inherit(silent)
+end
+
 function command.validate_fold_file(fold, silent)
 	return fold:validate(silent)
+end
+
+function command.validate_fold_file_inherited(fold, silent)
+	return fold:validate_inherited(silent)
 end
 
 function command.execute(args)
 	local fold, fold_error =
 		from_fold.fold_from_input_args(args)
 
-	local is_valid, errors =
-		command.validate_fold_file(fold, false)
+	local is_valid, errors
+	if not args.inherit then
+		is_valid, errors =
+			command.validate_fold_file(fold, false)
+	else
+		is_valid, errors =
+			command.validate_fold_file_inherited(fold, false)
+	end
 
 	if is_valid then
 		command.print_fold_validation_success(args.input)

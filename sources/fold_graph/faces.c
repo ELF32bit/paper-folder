@@ -397,4 +397,6 @@ Error fold_graph_FV_flip(FoldGraph* graph) {
 	ARRAY2_ITERATE(&graph->FN, fn) {
 		array_reverse_range(&graph->FN.data, fn.start, fn.end);
 	}
+
+	return OK;
 }

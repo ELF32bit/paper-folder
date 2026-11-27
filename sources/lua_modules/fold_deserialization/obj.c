@@ -23,6 +23,7 @@ void _fold_file_from_obj_parameters_create(lua_State* L,
 	parameters->disable_materials = lua_toboolean(L, 11);
 	parameters->disable_lines = lua_toboolean(L, 12);
 	parameters->disable_faces = lua_toboolean(L, 13);
+	parameters->disable_comments = lua_toboolean(L, 14);
 }
 
 int l_fold_file_from_obj_file_meta(lua_State* L) {

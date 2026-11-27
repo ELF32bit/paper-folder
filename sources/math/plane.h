@@ -191,12 +191,12 @@ bool plane_intersect3(Plane p1, Plane p2, Plane p3, Vector3* intersection) {
 		return false;
 	}
 
-	*intersection = vector3_scale(
+	*intersection = vector3_downscale(
 		vector3_add(vector3_add(
 			vector3_scale(c23, p1.distance),
 			vector3_scale(c31, p2.distance)),
 			vector3_scale(c12, p3.distance)),
-		1.0 / denominator);
+		denominator);
 
 	return true;
 }

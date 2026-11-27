@@ -97,10 +97,10 @@ static inline Color color_from_hsv(f32 h, f32 s, f32 v, f32 a) {
 }
 
 static inline Color color_from_html(const char* html) {
-	if (html[0] == '\0') return color_white();
-	if (html[0] == '#') html++;
+	if (html[0] == '\0') return color_zero();
+	if (html[0] == '#') TRY_SAFE(html++);
 
-	size_t length = strlen(html);
+	usize length = strlen(html);
 	unsigned int r = 0, g = 0, b = 0, a = 255;
 
 	if (length == 3 || length == 4) {
@@ -117,7 +117,7 @@ static inline Color color_from_html(const char* html) {
 			? "%2x%2x%2x"
 			: "%2x%2x%2x%2x",
 			&r, &g, &b, &a);
-	} else return color_white();
+	} else return color_zero();
 
 	return color_from_rgba8(r, g, b, a);
 }
@@ -196,6 +196,26 @@ static inline f32 color_get_h(Color c) {
 	}
 
 	return h / 6.0;
+}
+
+static inline bool color_is_valid_html(const char* html) {
+	if (html[0] == '\0') return false;
+	if (html[0] == '#') TRY_SAFE(html++);
+
+	int length = 0;
+	while (html[length] != '\0') {
+		char c = html[length];
+		bool is_hex =
+			(c >= '0' && c <= '9') ||
+			(c >= 'a' && c <= 'f') ||
+			(c >= 'A' && c <= 'F');
+		if NOT(is_hex) return false;
+		if (TRY_SAFE(++length) > 8) return false;
+	}
+
+	return
+		length == 3 || length == 4 ||
+		length == 6 || length == 8;
 }
 
 static inline bool color_is_equal(Color c1, Color c2, f32 epsilon) {
