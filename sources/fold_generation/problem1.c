@@ -12,7 +12,7 @@
 
 struct GenerationContext {
 	union {
-		struct LFFParameters parameters;
+		struct FoldFileGenerateLocallyFlatFoldableParameters parameters;
 		struct {
 			usize min_boundary_vertices;
 			usize max_boundary_vertices;
@@ -314,8 +314,8 @@ Error generate_fold_graph(FoldGraph* graph,
 
 #undef REAL
 #define REAL(x) ((real)(x))
-Error fold_generate_locally_flat_foldable(FoldFile* file,
-	const struct LFFParameters* parameters)
+Error fold_file_generate_locally_flat_foldable(FoldFile* file,
+	const struct FoldFileGenerateLocallyFlatFoldableParameters* parameters)
 {
 	TRY(fold_file_recreate(file));
 	FoldFrame* key_frame =

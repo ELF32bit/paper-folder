@@ -965,8 +965,7 @@ Error fold_frame_to_svg(FoldFrame* frame, void* NULLABLE(SVG),
 
 	TRY_OR_ELSE(
 		fold_graph_to_svg(&frame->graph, output_file, parameters),
-			if (output_file != stdout)
-				fclose(output_file));
+			if (output_file != stdout) fclose(output_file));
 
 	TRY_OR_ERROR(ferror(output_file),
 		if (output_file != stdout)

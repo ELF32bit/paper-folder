@@ -2,6 +2,7 @@
 #define MATH_VECTOR3_H
 
 #include "definitions/types.h"
+#include "definitions/constants.h"
 #include "definitions/math.h"
 #include "definitions/hash.h"
 
@@ -207,6 +208,10 @@ static inline bool vector3_is_normalized(Vector3 v) {
 static inline real vector3_angle_to(Vector3 a, Vector3 b) {
 	if (vector3_length2(a) * vector3_length2(b) == 0.0) return 0.0;
 	return ATAN2(vector3_length(vector3_cross(a, b)), vector3_dot(a, b));
+}
+
+static inline real vector3_angle_to_degrees(Vector3 a, Vector3 b) {
+	return REAL_DEGREES(vector3_angle_to(a, b));
 }
 
 static inline Vector3 vector3_sign(Vector3 v) {

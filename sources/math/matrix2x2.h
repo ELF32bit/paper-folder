@@ -57,6 +57,26 @@ static inline Matrix2x2 matrix2x2_identity(void) {
 		vector2_from_components(0.0, 1.0));
 }
 
+static inline
+Matrix2x2 matrix2x2_from_rotation(real radians) {
+	real c = COS(radians), s = SIN(radians);
+	return matrix2x2_from_columns(
+		vector2_from_components(c, s),
+		vector2_from_components(-s, c));
+}
+
+static inline
+Matrix2x2 matrix2x2_from_rotation_degrees(real degrees) {
+	return matrix2x2_from_rotation(REAL_RADIANS(degrees));
+}
+
+static inline
+Matrix2x2 matrix2x2_from_scale(Vector2 scale) {
+	return matrix2x2_from_columns(
+		vector2_from_components(scale.x, 0.0),
+		vector2_from_components(0.0, scale.y));
+}
+
 /* ========================================================================= */
 /* Operators                                                                 */
 /* ========================================================================= */

@@ -103,9 +103,55 @@ Error string_copy_view(String* string) {
 	return string_copy(string, &view);
 }
 
-Error string_from_file(String* string, const char* filename) {
+static inline
+Error string_from_stream(String* string, FILE* stream) {
 	string_recreate(string);
+	usize capacity = 4096;
 
+	string->data = malloc(capacity);
+	TRY_NEW_MEMORY_OR_ERROR(string->data,
+		return ERROR);
+
+	while (true) {
+		TRY_ADD_OR_ELSE(string->length, 1,
+			string_recreate(string));
+
+		if (string->length + 1 >= capacity) {
+			TRY_MULTIPLY_OR_ELSE(capacity, 2,
+				string_recreate(string));
+
+			capacity *= 2;
+			char* new_data = realloc(string->data, capacity);
+			TRY_NEW_MEMORY_OR_ELSE(new_data,
+				string_recreate(string));
+
+			string->data = new_data;
+		}
+
+		usize capacity_bytes = capacity - string->length - 1;
+		usize bytes = fread(string->data + string->length,
+			1, capacity_bytes, stream);
+
+		string->length += bytes;
+		if (bytes < capacity_bytes) {
+			if (BOOL(ferror(stream))) {
+				string_recreate(string);
+				return ERROR;
+			}
+			break;
+		}
+	}
+
+	string->data[string->length] = '\0';
+	return OK;
+}
+
+Error string_from_file(String* string, const char* NULLABLE(filename)) {
+	if (filename == NULL) {
+		return string_from_stream(string, stdin);
+	}
+
+	string_recreate(string);
 	FILE* file = fopen(filename, "rb");
 	TRY_NEW_MEMORY_OR_ERROR(file,
 		return ERROR);
@@ -134,7 +180,7 @@ Error string_from_file(String* string, const char* filename) {
 
 	usize bytes = fread(string->data, 1, length, file);
 	if (bytes < length) {
-		string_destroy(string);
+		string_recreate(string);
 		fclose(file);
 		return ERROR;
 	}

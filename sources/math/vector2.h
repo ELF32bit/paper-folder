@@ -2,6 +2,7 @@
 #define MATH_VECTOR2_H
 
 #include "definitions/types.h"
+#include "definitions/constants.h"
 #include "definitions/math.h"
 #include "definitions/hash.h"
 
@@ -157,11 +158,15 @@ static inline Vector2 vector2_limit_length(Vector2 v, real max_length) {
 		: v;
 }
 
-static inline Vector2 vector2_rotate(Vector2 v, real angle) {
-	real c = COS(angle); real s = SIN(angle);
+static inline Vector2 vector2_rotate(Vector2 v, real radians) {
+	real c = COS(radians); real s = SIN(radians);
 	return vector2_from_components(
 		v.x * c - v.y * s,
 		v.x * s + v.y * c);
+}
+
+static inline Vector2 vector2_rotate_degrees(Vector2 v, real degrees) {
+	return vector2_rotate(v, REAL_RADIANS(degrees));
 }
 
 /* ========================================================================= */
@@ -207,8 +212,16 @@ static inline real vector2_angle(Vector2 v) {
 	return ATAN2(v.y, v.x);
 }
 
+static inline real vector2_angle_degrees(Vector2 v) {
+	return REAL_DEGREES(vector2_angle(v));
+}
+
 static inline real vector2_angle_to(Vector2 a, Vector2 b) {
 	return ATAN2(vector2_cross(a, b), vector2_dot(a, b));
+}
+
+static inline real vector2_angle_to_degrees(Vector2 a, Vector2 b) {
+	return REAL_DEGREES(vector2_angle_to(a, b));
 }
 
 static inline Vector2 vector2_sign(Vector2 v) {

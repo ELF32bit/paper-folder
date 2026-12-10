@@ -18,6 +18,24 @@ struct FoldFileFromOBJParameters {
 	bool disable_comments;
 };
 
+static inline
+void fold_file_from_obj_parameters_default(
+	struct FoldFileFromOBJParameters* parameters)
+{
+	parameters->scale = 1.0;
+	parameters->sort_objects = false;
+	parameters->disable_objects = false;
+	parameters->disable_groups = false;
+	parameters->disable_colors = false;
+	parameters->enable_weights = false;
+	parameters->disable_textures = false;
+	parameters->disable_normals = false;
+	parameters->disable_materials = false;
+	parameters->disable_lines = false;
+	parameters->disable_faces = false;
+	parameters->disable_comments = false;
+}
+
 Error fold_file_from_obj(FoldFile* file, void* OBJ,
 	const struct FoldFileFromOBJParameters* parameters);
 

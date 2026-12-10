@@ -63,6 +63,35 @@ static inline Matrix3x3 matrix3x3_identity(void) {
 		vector3_from_components(0.0, 0.0, 1.0));
 }
 
+static inline
+Matrix3x3 matrix3x3_from_rotation(Vector3 radians) {
+	real cx = COS(radians.x), sx = SIN(radians.x);
+	real cy = COS(radians.y), sy = SIN(radians.y);
+	real cz = COS(radians.z), sz = SIN(radians.z);
+
+	return matrix3x3_from_components(
+		cy * cz, cy * sz, -sy,
+		sx * sy * cz - cx * sz, sx * sy * sz + cx * cz, sx * cy,
+		cx * sy * cz + sx * sz, cx * sy * sz - sx * cz, cx * cy);
+}
+
+static inline
+Matrix3x3 matrix3x3_from_rotation_degrees(Vector3 degrees) {
+	return matrix3x3_from_rotation(
+		vector3_from_components(
+			REAL_RADIANS(degrees.x),
+			REAL_RADIANS(degrees.y),
+			REAL_RADIANS(degrees.z)));
+}
+
+static inline
+Matrix3x3 matrix3x3_from_scale(Vector3 scale) {
+	return matrix3x3_from_columns(
+		vector3_from_components(scale.x, 0.0, 0.0),
+		vector3_from_components(0.0, scale.y, 0.0),
+		vector3_from_components(0.0, 0.0, scale.z));
+}
+
 /* ========================================================================= */
 /* Operators                                                                 */
 /* ========================================================================= */
