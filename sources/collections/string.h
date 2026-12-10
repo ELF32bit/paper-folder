@@ -54,7 +54,8 @@ Error string_copy_view(String* string);
 	STRING_CREATE(string); \
 	TRY_OR_ERROR(string_copy_raw(&string, (source)), execute)
 
-Error string_from_file(String* string, const char* filename);
+/** Copies the entire contents of a file (or stdin if filename is NULL) */
+Error string_from_file(String* string, const char* NULLABLE(filename));
 
 #define STRING_CREATE_FROM_FILE(string, filename) \
 	STRING_CREATE(string); \

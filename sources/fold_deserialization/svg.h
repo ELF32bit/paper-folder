@@ -6,7 +6,7 @@
 #include "math/color.h"
 
 struct FoldFileFrameFromSVGParameters {
-	char* image_units;
+	const char* image_units;
 	f32 image_dpi;
 
 	real scale;

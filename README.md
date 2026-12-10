@@ -20,6 +20,7 @@ Try proving that a triangle **dual** can never satisfy |M - V| = 2 condition.
 State | Module | Commentary
 -- | ---------------------- | ----------------------------------------------------------- |
 🟨 | collections            | Needs more testing.<br>
+❌ | commands               | CLI commands (porting).<br>
 ✅ | definitions            | Modern, Rust-like syntax sugar.<br>
 🟨 | fold_deserialization   | No support for SVG triangulation yet.<br>Math module needs BVH2 and Bezier2.<br>
 ✅ | fold_generation        | Desperate for clever math optimizations.<br>Set Kawasaki error very high to see results!<br>
@@ -28,8 +29,6 @@ State | Module | Commentary
 ❌ | fold_simulation        | Considering a different approach.<br>More research is necessary.<br>
 ✅ | fold_specification     | Supports common mesh arrays.<br>
 ✅ | fold_validation        | 100% bullet-proof, very fast.<br>
-🟨 | lua_modules            | Lua bindings, see the [example](https://github.com/ELF32bit/c-lua-template/blob/main/sources/lua_modules/example.h).<br>Currently missing array bindings.<br>
-✅ | lua_scripts            | Command line parsing routines.<br>
 🟨 | math                   | Needs full BVH2, BVH3 accelerators.<br>Triangle/Polygon helpers would be nice.<br>
 
 ## Building the project

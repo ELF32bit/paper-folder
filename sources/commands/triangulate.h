@@ -1,0 +1,51 @@
+#ifndef COMMANDS_TRIANGULATE_H
+#define COMMANDS_TRIANGULATE_H
+
+#include "all.h"
+#include "from_json.h"
+
+#include "fold_graph/faces.h"
+
+struct CommandTriangulateArgs {
+	const char* input;
+
+	/* Options */
+	const char* output;
+	Array frames;
+};
+
+static inline
+void command_triangulate_args_default(struct CommandTriangulateArgs* args) {
+	memset(args, 0, sizeof(*args));
+}
+
+static inline
+Error _command_triangulate(FoldFile* file,
+	const struct CommandTriangulateArgs* args)
+{
+	/* TODO: implement */
+	return OK;
+}
+
+static inline
+Error execute_triangulate(const struct CommandTriangulateArgs* args) {
+	FOLD_FILE_CREATE_OR_ELSE(file,
+		_command_all_print_error(ERROR_STRING(_result)));
+
+	TRY_OR_ELSE(
+		_command_from_json_file(&file, args->input),
+			fold_file_destroy(&file));
+
+	TRY_OR_ELSE(
+		_command_triangulate(&file, args),
+			fold_file_destroy(&file));
+
+	TRY_OR_ELSE(
+		_command_to_json_file(&file, args->output, false),
+			fold_file_destroy(&file));
+
+	fold_file_destroy(&file);
+	return OK;
+}
+
+#endif /* COMMANDS_TRIANGULATE_H */
