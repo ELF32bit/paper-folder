@@ -10,19 +10,13 @@ int command_annotate(int argc, const char* argv[]) {
 	array_create(&args.frame_classes, SIZEOF(char, 32));
 	array_create(&args.frame_attributes, SIZEOF(char, 32));
 
-	const char* usage[] = {
-		USAGE_PREFIX "annotate <input> [options]",
-		NULL,
-	};
-
-	const char* _argparse_string = NULL;
-	struct argparse_option options[] = {
+	struct ArgparseOption options[] = {
 		OPTION_GROUP("Options"),
 
 		OPTION_STRING('o', "output", &args.output,
 			"path to the FOLD destination"),
 
-		OPTION_ARRAY_USIZE('f', "frame", &args.frames,
+		OPTION_ARRAY_USIZE_RANGE('f', "frame", &args.frames,
 			"FOLD frames (multiple)"),
 
 		OPTION_GROUP("File Options"),
@@ -42,7 +36,7 @@ int command_annotate(int argc, const char* argv[]) {
 		OPTION_STRING('D', "file_description", &args.file_description,
 			"set file description"),
 
-		OPTION_ARRAY_STRING(0, "file_classes", &args.file_classes,
+		OPTION_ARRAY_STRINGS(0, "file_classes", &args.file_classes,
 			"set file classes (comma-separated)"),
 
 		OPTION_GROUP("Frame Options"),
@@ -56,30 +50,32 @@ int command_annotate(int argc, const char* argv[]) {
 		OPTION_STRING('d', "frame_description", &args.frame_description,
 			"set frames description"),
 
-		OPTION_ARRAY_STRING(0, "frame_classes", &args.frame_classes,
+		OPTION_ARRAY_STRINGS(0, "frame_classes", &args.frame_classes,
 			"set frames classes (comma-separated)"),
 
-		OPTION_ARRAY_STRING(0, "frame_attributes", &args.frame_attributes,
+		OPTION_ARRAY_STRINGS(0, "frame_attributes", &args.frame_attributes,
 			"set frames attributes (comma-separated)"),
 
 		OPTION_STRING('u', "frame_unit", &args.frame_unit,
 			"set frames unit"),
 
-		OPTION_GROUP("Help Options"),
-		OPTION_HELP(),
-		OPTION_END()
+		OPTION_GROUP("Other Options"),
+		OPTION_HELP,
+		OPTION_END
 	};
 
-	struct argparse argparse;
-	argparse_init(&argparse, options, usage, 0);
+	struct Argparse argparse;
+	argparse_create(&argparse, options, 0);
 
-	argparse_describe(&argparse, DESCRIPTION_PREFIX
-		"...", NULL);
+	argparse_describe(&argparse,
+		EXECUTABLE " annotate <input> [options]",
+		"...",
+		NULL);
 
 	argc = argparse_parse(&argparse, argc, argv);
 	if (argc > 1) {
 		fprintf(stderr, TOO_MANY_ARGUMENTS_ERROR);
-		argparse_usage(&argparse);
+		//argparse_help(&argparse);
 
 		array_destroy(&args.frames);
 		array_destroy(&args.file_classes);

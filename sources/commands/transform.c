@@ -5,20 +5,13 @@ int command_transform(int argc, const char* argv[]) {
 	command_transform_args_default(&args);
 	array_create(&args.frames, sizeof(usize));
 
-	const char* usage[] = {
-		USAGE_PREFIX "transform <input> [options]",
-		NULL,
-	};
-
-	int _argparse_bool = 0;
-	const char* _argparse_string = NULL;
-	struct argparse_option options[] = {
+	struct ArgparseOption options[] = {
 		OPTION_GROUP("Options"),
 
 		OPTION_STRING('o', "output", &args.output,
 			"path to the FOLD destination"),
 
-		OPTION_ARRAY_USIZE('f', "frame", &args.frames,
+		OPTION_ARRAY_USIZE_RANGE('f', "frame", &args.frames,
 			"FOLD frames (multiple)"),
 
 		OPTION_GROUP("Coordinates"),
@@ -58,21 +51,23 @@ int command_transform(int argc, const char* argv[]) {
 		OPTION_REAL(0, "sz", &args.sz,
 			"scale along z-axis (default: 1.0)"),
 
-		OPTION_GROUP("Help Options"),
-		OPTION_HELP(),
-		OPTION_END()
+		OPTION_GROUP("Other Options"),
+		OPTION_HELP,
+		OPTION_END
 	};
 
-	struct argparse argparse;
-	argparse_init(&argparse, options, usage, 0);
+	struct Argparse argparse;
+	argparse_create(&argparse, options, 0);
 
-	argparse_describe(&argparse, DESCRIPTION_PREFIX
-		"...", NULL);
+	argparse_describe(&argparse,
+		EXECUTABLE " transform <input> [options]",
+		"...",
+		NULL);
 
 	argc = argparse_parse(&argparse, argc, argv);
 	if (argc > 1) {
 		fprintf(stderr, TOO_MANY_ARGUMENTS_ERROR);
-		argparse_usage(&argparse);
+		//argparse_help(&argparse);
 
 		array_destroy(&args.frames);
 		return EXIT_FAILURE;

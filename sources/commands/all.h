@@ -2,23 +2,18 @@
 #define COMMANDS_ALL_H
 
 #include <stdio.h>
-#include "_.h"
+#include <stdlib.h>
 
-#define INDENT "    "
+#include "argparse/argparse.h"
+#include "argparse/extensions.h"
+#include "definitions/colors.h"
+
 #define EXECUTABLE "paper-folder"
-
-#define USAGE_PREFIX "\n" \
-	INDENT EXECUTABLE " "
-
-#define DESCRIPTION_PREFIX "\n" \
-	ANSI_COLOR_BOLD "Description" ANSI_COLOR_RESET ":\n" \
-		INDENT
-
 #define HELP_DESCRIPTION_MARGIN \
-	((int)(25 - (sizeof(INDENT) - 1)))
+	((int)(25 - (sizeof(ARGPARSE_INDENT) - 1)))
 
 #define TOO_MANY_ARGUMENTS_ERROR \
-	"error: too many arguments\n"
+	"Error: too many arguments\n"
 
 typedef int CommandFunction(int argc, const char* argv[]);
 
@@ -48,6 +43,9 @@ CommandFunction command_transform;
 CommandFunction command_triangulate;
 CommandFunction command_clear;
 
+/* Experimental */
+CommandFunction command_generate;
+
 /* Convert From */
 CommandFunction command_from;
 CommandFunction command_from_json;
@@ -59,9 +57,6 @@ CommandFunction command_to;
 CommandFunction command_to_json;
 CommandFunction command_to_svg;
 CommandFunction command_to_obj;
-
-/* Experimental */
-CommandFunction command_generate;
 
 static const struct Command commands[] = {
 	{
@@ -93,6 +88,11 @@ static const struct Command commands[] = {
 		"Graph Commands",
 			"clear", "clear arrays",
 				command_clear
+	},
+	{
+		"Generation Commands",
+			"generate", "locally flat-foldable crease pattern",
+				command_generate
 	},
 	{
 		"Conversion From",
@@ -133,11 +133,6 @@ static const struct Command commands[] = {
 		"Conversion To",
 			"to-obj", "from FOLD file to OBJ file",
 				command_to_obj
-	},
-	{
-		"Experimental",
-			"generate", "locally flat-foldable crease pattern",
-				command_generate
 	},
 };
 

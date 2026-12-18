@@ -4,13 +4,7 @@ int command_generate(int argc, const char* argv[]) {
 	struct CommandGenerateArgs args;
 	command_generate_args_default(&args);
 
-	const char* usage[] = {
-		USAGE_PREFIX "generate [options]",
-		NULL,
-	};
-
-	const char* _argparse_string = NULL;
-	struct argparse_option options[] = {
+	struct ArgparseOption options[] = {
 		OPTION_GROUP("Options"),
 
 		OPTION_USIZE('b', NULL,
@@ -45,21 +39,23 @@ int command_generate(int argc, const char* argv[]) {
 			&args.parameters.seed,
 			"seed for random generator (default: 0)"),
 
-		OPTION_GROUP("Help Options"),
-		OPTION_HELP(),
-		OPTION_END()
+		OPTION_GROUP("Other Options"),
+		OPTION_HELP,
+		OPTION_END
 	};
 
-	struct argparse argparse;
-	argparse_init(&argparse, options, usage, 0);
+	struct Argparse argparse;
+	argparse_create(&argparse, options, 0);
 
-	argparse_describe(&argparse, DESCRIPTION_PREFIX
-		"...", NULL);
+	argparse_describe(&argparse,
+		EXECUTABLE " generate [options]",
+		"...",
+		NULL);
 
 	argc = argparse_parse(&argparse, argc, argv);
 	if (argc > 0) {
 		fprintf(stderr, TOO_MANY_ARGUMENTS_ERROR);
-		argparse_usage(&argparse);
+		//argparse_help(&argparse);
 		return EXIT_FAILURE;
 	}
 

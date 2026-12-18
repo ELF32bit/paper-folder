@@ -4,13 +4,7 @@ int command_validate(int argc, const char* argv[]) {
 	struct CommandValidateArgs args;
 	command_validate_args_default(&args);
 
-	const char* usage[] = {
-		USAGE_PREFIX "validate <input> [-i] [-p]",
-		NULL,
-	};
-
-	int _argparse_bool = 0;
-	struct argparse_option options[] = {
+	struct ArgparseOption options[] = {
 		OPTION_GROUP("Options"),
 
 		OPTION_BOOL('i', "inherit", &args.inherit,
@@ -19,21 +13,23 @@ int command_validate(int argc, const char* argv[]) {
 		OPTION_BOOL('p', "pipeable", &args.pipeable,
 			"continue processing"),
 
-		OPTION_GROUP("Help Options"),
-		OPTION_HELP(),
-		OPTION_END()
+		OPTION_GROUP("Other Options"),
+		OPTION_HELP,
+		OPTION_END
 	};
 
-	struct argparse argparse;
-	argparse_init(&argparse, options, usage, 0);
+	struct Argparse argparse;
+	argparse_create(&argparse, options, 0);
 
-	argparse_describe(&argparse, DESCRIPTION_PREFIX
-		"validate FOLD file", NULL);
+	argparse_describe(&argparse,
+		EXECUTABLE " validate <input> [-i] [-p]",
+		"validate FOLD file",
+		NULL);
 
 	argc = argparse_parse(&argparse, argc, argv);
 	if (argc > 1) {
 		fprintf(stderr, TOO_MANY_ARGUMENTS_ERROR);
-		argparse_usage(&argparse);
+		//argparse_help(&argparse);
 		return EXIT_FAILURE;
 	}
 

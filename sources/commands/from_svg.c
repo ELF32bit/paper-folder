@@ -4,14 +4,7 @@ int command_from_svg(int argc, const char* argv[]) {
 	struct CommandFromSVGArgs args;
 	command_from_svg_args_default(&args);
 
-	const char* usage[] = {
-		USAGE_PREFIX "from-svg <input> [options]",
-		NULL,
-	};
-
-	int _argparse_bool = 0;
-	const char* _argparse_string = NULL;
-	struct argparse_option options[] = {
+	struct ArgparseOption options[] = {
 		OPTION_GROUP("Options"),
 
 		OPTION_STRING('o', "output", &args.output,
@@ -35,25 +28,25 @@ int command_from_svg(int argc, const char* argv[]) {
 
 		OPTION_GROUP("Crease Colors"),
 
-		OPTION_STRING(0, "B", &args.B_color,
+		OPTION_STRING('B', "B-color", &args.B_color,
 			"boundary crease color (default: #000000ff)"),
 
-		OPTION_STRING(0, "M", &args.M_color,
+		OPTION_STRING('M', "M-color", &args.M_color,
 			"mountain crease color (default: #ff0000ff)"),
 
-		OPTION_STRING(0, "V", &args.V_color,
+		OPTION_STRING('V', "V-color", &args.V_color,
 			"valley crease color (default: #0000ffff)"),
 
-		OPTION_STRING(0, "F", &args.F_color,
+		OPTION_STRING('F', "F-color", &args.F_color,
 			"flat crease color (default: #808080ff)"),
 
-		OPTION_STRING(0, "U", &args.U_color,
+		OPTION_STRING('U', "U-color", &args.U_color,
 			"unknown crease color (default: #ffff00ff)"),
 
-		OPTION_STRING(0, "C", &args.C_color,
+		OPTION_STRING('C', "C-color", &args.C_color,
 			"cut crease color (default: #00ff00ff)"),
 
-		OPTION_STRING(0, "J", &args.J_color,
+		OPTION_STRING('J', "J-color", &args.J_color,
 			"join crease color (default: #c0c0c080)"),
 
 		OPTION_GROUP("Image Options"),
@@ -66,21 +59,23 @@ int command_from_svg(int argc, const char* argv[]) {
 			&args.parameters.image_dpi,
 			"SVG dots per inch (default: 96.0)"),
 
-		OPTION_GROUP("Help Options"),
-		OPTION_HELP(),
-		OPTION_END()
+		OPTION_GROUP("Other Options"),
+		OPTION_HELP,
+		OPTION_END
 	};
 
-	struct argparse argparse;
-	argparse_init(&argparse, options, usage, 0);
+	struct Argparse argparse;
+	argparse_create(&argparse, options, 0);
 
-	argparse_describe(&argparse, DESCRIPTION_PREFIX
-		"...", NULL);
+	argparse_describe(&argparse,
+		EXECUTABLE " from-svg <input> [options]",
+		"...",
+		NULL);
 
 	argc = argparse_parse(&argparse, argc, argv);
 	if (argc > 1) {
 		fprintf(stderr, TOO_MANY_ARGUMENTS_ERROR);
-		argparse_usage(&argparse);
+		//argparse_help(&argparse);
 		return EXIT_FAILURE;
 	}
 

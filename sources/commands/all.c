@@ -4,25 +4,29 @@
 
 static inline
 void _write_epilog(char* buffer, usize size) {
-	usize offset = 0;
 	const char* current_group = NULL;
+	bool is_empty = true;
+	usize offset = 0;
+
 	FOR_EACH(index, BUFFER_SIZE(commands)) {
 		if (offset >= size) break;
 		if (current_group != commands[index].group) {
 			current_group = commands[index].group;
 			int written = snprintf(buffer + offset, size - offset,
-				"\n" ANSI_COLOR_BOLD "%s" ANSI_COLOR_RESET ":\n",
-					current_group);
+				"%s" ANSI_COLOR_BOLD "%s" ANSI_COLOR_RESET ":\n",
+					NOT(is_empty) ? "\n" : "", current_group);
 
+			is_empty = false;
 			if (written < 0) return;
 			offset += USIZE(written);
 		}
 		if (offset < size) {
 			int written = snprintf(buffer + offset, size - offset,
-				INDENT "%-*s%s%s", HELP_DESCRIPTION_MARGIN,
+				ARGPARSE_INDENT "%-*s%s%s", HELP_DESCRIPTION_MARGIN,
 					commands[index].name, commands[index].description,
 					(index + 1 != BUFFER_SIZE(commands)) ? "\n" : "");
 
+			is_empty = false;
 			if (written < 0) return;
 			offset += USIZE(written);
 		}
@@ -30,32 +34,26 @@ void _write_epilog(char* buffer, usize size) {
 }
 
 int execute(int argc, const char* argv[]) {
-	struct argparse_option options[] = {
+	struct ArgparseOption options[] = {
 		OPTION_GROUP("Options"),
-		OPTION_HELP(),
-		OPTION_END()
+		OPTION_HELP,
+		OPTION_END
 	};
 
-	const char* usage[] = {
-		USAGE_PREFIX "<command> [options]",
-		NULL,
-	};
-
-	struct argparse argparse;
-	argparse_init(&argparse, options, usage,
+	struct Argparse argparse;
+	argparse_create(&argparse, options,
 		ARGPARSE_STOP_AT_NON_OPTION);
-
-	const char description[] = DESCRIPTION_PREFIX
-		"powerful origami toolbox";
 
 	char epilog[2048] = "";
 	_write_epilog(epilog, sizeof(epilog));
-
-	argparse_describe(&argparse, description, epilog);
+	argparse_describe(&argparse,
+		EXECUTABLE " <command> [options]",
+		"powerful origami toolbox",
+		epilog);
 
 	argc = argparse_parse(&argparse, argc, argv);
 	if (argc < 1) {
-		argparse_usage(&argparse);
+		argparse_help(&argparse);
 		return EXIT_SUCCESS;
 	}
 

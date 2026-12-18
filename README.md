@@ -21,8 +21,9 @@ Try proving that a triangle **dual** can never satisfy |M - V| = 2 condition.
 ## Upcoming features
 State | Module | Commentary
 -- | ---------------------- | ----------------------------------------------------------- |
-🟨 | collections            | Needs more testing.<br>
-🟨 | commands               | CLI commands (porting).<br>
+✅ | argparse               | Needs parsing extensions.<br>
+🟨 | collections            | Set and Map are unordered.<br>
+✅ | commands               | CLI commands (more incoming).<br>
 ✅ | definitions            | Modern, Rust-like syntax sugar.<br>
 ❌ | fold_deserialization   | No support for SVG triangulation yet.<br>Math module needs BVH2 and Bezier2.<br>
 ✅ | fold_generation        | Desperate for clever math optimizations.<br>Set Kawasaki error very high to see results!<br>
@@ -30,7 +31,7 @@ State | Module | Commentary
 ✅ | fold_serialization     | SVG can support more display modes.<br>SVG does not respect `faceOrders` array.<br>
 ❌ | fold_simulation        | Considering a different approach.<br>More research is necessary.<br>
 ✅ | fold_specification     | Is extended with common mesh arrays.<br>`vertices_paint` 32-bit vertices colors.<br>`faces_material` supporting HTML colors.<br>`uvs_coords`, `uv2s_coords` for texturing.<br>`normals_coords` for 3D shading.<br>
-✅ | fold_validation        | Optimized for extreme speed,<br>At the cost of bypassing generatable arrays.<br>`edgeOrders` can contain circular references.<br>`faceOrders` can contain circular references.<br>
+✅ | fold_validation        | Hashing can fail for generatable arrays.<br>`edgeOrders` can contain circular references.<br>`faceOrders` can contain circular references.<br>
 🟨 | math                   | Needs full BVH2, BVH3 accelerators.<br>Triangle/Polygon helpers would be nice.<br>
 
 ## Building the project

@@ -67,6 +67,7 @@ Error _command_validate(FoldFile* file,
 	}
 
 	if (errors.data != NULL) {
+		/* TODO: format validation errors */
 		fwrite(errors.data, 1, errors.length, stderr);
 	}
 
