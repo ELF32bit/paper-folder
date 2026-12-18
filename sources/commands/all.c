@@ -6,29 +6,25 @@ static inline
 void _write_epilog(char* buffer, usize size) {
 	const char* current_group = NULL;
 	bool is_empty = true;
-	usize offset = 0;
 
+	usize offset = 0;
 	FOR_EACH(index, BUFFER_SIZE(commands)) {
 		if (offset >= size) break;
+
 		if (current_group != commands[index].group) {
 			current_group = commands[index].group;
-			int written = snprintf(buffer + offset, size - offset,
+			offset += snprintf(buffer + offset, size - offset,
 				"%s" ANSI_COLOR_BOLD "%s" ANSI_COLOR_RESET ":\n",
 					NOT(is_empty) ? "\n" : "", current_group);
-
 			is_empty = false;
-			if (written < 0) return;
-			offset += USIZE(written);
 		}
+
 		if (offset < size) {
-			int written = snprintf(buffer + offset, size - offset,
+			offset += snprintf(buffer + offset, size - offset,
 				ARGPARSE_INDENT "%-*s%s%s", HELP_DESCRIPTION_MARGIN,
 					commands[index].name, commands[index].description,
 					(index + 1 != BUFFER_SIZE(commands)) ? "\n" : "");
-
 			is_empty = false;
-			if (written < 0) return;
-			offset += USIZE(written);
 		}
 	}
 }
@@ -48,7 +44,9 @@ int execute(int argc, const char* argv[]) {
 	_write_epilog(epilog, sizeof(epilog));
 	argparse_describe(&argparse,
 		EXECUTABLE " <command> [options]",
-		"powerful origami toolbox",
+		"Paper-Folder is a program for processing FOLD files.\n"
+		ARGPARSE_INDENT "Flexible Origami List Datastructure is a mesh format.\n"
+		ARGPARSE_INDENT "Create, manipulate, and simulate crease patterns.",
 		epilog);
 
 	argc = argparse_parse(&argparse, argc, argv);

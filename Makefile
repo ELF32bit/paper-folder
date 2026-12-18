@@ -9,18 +9,23 @@ EXE = $(if $(COMSPEC),.exe,)
 CFLAGS = -std=c11
 CFLAGS += -DREAL_TYPE=double
 CFLAGS += -Wall -Wextra
-#CFLAGS += -DNDEBUG -s
-CFLAGS += -O2
+
+RELEASE ?= 0
+ifeq ($(RELEASE), 1)
+	CFLAGS += -O3 -DNDEBUG -s
+else
+	CFLAGS += -O2
+endif
 
 # =========================================================================== #
 # Dependencies                                                                #
 # =========================================================================== #
 
 SOURCES_DIRECTORY = sources
-CFLAGS += -I. -I$(SOURCES_DIRECTORY)
+CFLAGS += -I$(SOURCES_DIRECTORY)
 
 THIRDPARTY_DIRECTORY = thirdparty
-CFLAGS += \
+CFLAGS += -I$(THIRDPARTY_DIRECTORY) \
 	-I$(THIRDPARTY_DIRECTORY)/xoshiro \
 	-I$(THIRDPARTY_DIRECTORY)/yyjson \
 	-I$(THIRDPARTY_DIRECTORY)/nanosvg \

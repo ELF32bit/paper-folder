@@ -1,0 +1,347 @@
+#include "lff.h"
+
+#include "fold/graph/vertices.h"
+#include "fold/graph/properties.h"
+
+#include "math/vector2.h"
+#include "definitions/constants.h"
+
+#undef REAL
+#define REAL double
+#include "triangle.h"
+
+struct GenerationContext {
+	union {
+		struct FoldFileGenerateLFFParameters parameters;
+		struct {
+			usize min_boundary_vertices;
+			usize max_boundary_vertices;
+			usize min_interior_vertices;
+			usize max_interior_vertices;
+			real boundary_offset;
+			real cell_size;
+			real kawasaki_error;
+			usize seed;
+		};
+	};
+	bool success;
+	RNG* rng;
+};
+
+static inline
+void _triangulateio_create(struct triangulateio* io) {
+	io->pointlist = NULL;
+	io->pointattributelist = NULL;
+	io->pointmarkerlist = NULL;
+	io->numberofpoints = 0;
+	io->numberofpointattributes = 0;
+	io->trianglelist = NULL;
+	io->triangleattributelist = NULL;
+	io->trianglearealist = NULL;
+	io->neighborlist = NULL;
+	io->numberoftriangles = 0;
+	io->numberofcorners = 0;
+	io->numberoftriangleattributes = 0;
+	io->segmentlist = NULL;
+	io->segmentmarkerlist = NULL;
+	io->numberofsegments = 0;
+	io->holelist = NULL;
+	io->numberofholes = 0;
+	io->regionlist = NULL;
+	io->numberofregions = 0;
+	io->edgelist = NULL;
+	io->edgemarkerlist = NULL;
+	io->normlist = NULL;
+	io->numberofedges = 0;
+}
+
+static inline
+void _triangulateio_destroy(struct triangulateio* io) {
+	trifree(io->pointlist);
+	trifree(io->pointattributelist);
+	trifree(io->pointmarkerlist);
+	trifree(io->trianglelist);
+	trifree(io->triangleattributelist);
+	trifree(io->trianglearealist);
+	trifree(io->neighborlist);
+	trifree(io->segmentlist);
+	trifree(io->segmentmarkerlist);
+	trifree(io->holelist);
+	trifree(io->regionlist);
+	trifree(io->edgelist);
+	trifree(io->edgemarkerlist);
+	trifree(io->normlist);
+}
+
+static inline
+Error generate_fold_graph_step6(FoldGraph* graph,
+	struct GenerationContext* context)
+{
+	context->success =
+		fold_graph_is_kawasaki_compliant(
+			graph, context->kawasaki_error);
+	return OK;
+}
+
+static inline
+Error generate_fold_graph_step5(FoldGraph* graph,
+	struct GenerationContext* context)
+{
+	TRY(fold_graph_VV_from_EV(graph, true));
+	TRY(fold_graph_VE_from_VV(graph, NULL));
+
+	RNG* rng = context->rng;
+	FoldGraphEdgeAssignment assignments[3] = {
+		FOLD_GRAPH_EDGE_ASSIGNMENT_MOUNTAIN,
+		FOLD_GRAPH_EDGE_ASSIGNMENT_VALLEY,
+		FOLD_GRAPH_EDGE_ASSIGNMENT_JOIN
+	};
+
+	bool is_valid = false;
+	while NOT(is_valid && fold_graph_is_maekawa_compliant(graph)) {
+		ARRAY_FOR_EACH(&graph->EA, ei, FoldGraphEdgeAssignment*, ea) {
+			if (*ea == FOLD_GRAPH_EDGE_ASSIGNMENT_BOUNDARY) continue;
+			ARRAY_SET(&graph->EA, ei, FoldGraphEdgeAssignment,
+				assignments[random_usize_in_range(rng, 0, 2)]);
+		}
+		is_valid = NOT(fold_graph_has_unassigned_vertices(graph));
+	}
+
+	TRY(generate_fold_graph_step6(graph, context));
+	return OK;
+}
+
+static inline
+Error generate_fold_graph_step4(FoldGraph* graph,
+	struct GenerationContext* context)
+{
+	struct triangulateio in;
+	struct triangulateio out;
+	_triangulateio_create(&in);
+	_triangulateio_create(&out);
+
+	bool is_real = false;
+	in.numberofpoints = graph->VC.size;
+	if (sizeof(REAL) == sizeof(real)) {
+		in.pointlist = graph->VC.data;
+		is_real = true;
+	} else {
+		TRY_MULTIPLY(graph->VC.size, 2);
+		TRY_SIZEOF(REAL, graph->VC.size * 2);
+		in.pointlist = malloc(SIZEOF(REAL, graph->VC.size * 2));
+		ARRAY_FOR_EACH(&graph->VC, index, Vector2*, vc) {
+			in.pointlist[index * 2 + 0] = (REAL)vc->x;
+			in.pointlist[index * 2 + 1] = (REAL)vc->y;
+		}
+	}
+
+	triangulate("zeQ", &in, &out, NULL);
+
+	TRY_OR_ELSE(array_resize(&graph->EV, out.numberofedges),
+		if NOT(is_real) free(in.pointlist);
+		_triangulateio_destroy(&out));
+
+	TRY_OR_ELSE(array_resize(&graph->EA, out.numberofedges),
+		if NOT(is_real) free(in.pointlist);
+		_triangulateio_destroy(&out));
+
+	TRY_OR_ELSE(array_resize(&graph->FV.data, out.numberoftriangles * 3),
+		if NOT(is_real) free(in.pointlist);
+		_triangulateio_destroy(&out));
+
+	TRY_OR_ELSE(array_resize(&graph->FV.offsets, out.numberoftriangles),
+		if NOT(is_real) free(in.pointlist);
+		_triangulateio_destroy(&out));
+
+	FOR_EACH(index, out.numberofedges) {
+		usize a = out.edgelist[index * 2 + 0];
+		usize b = out.edgelist[index * 2 + 1];
+		ARRAY_SET(&graph->EV, index, FoldGraphEdge,
+			{ .a = a, .b = b });
+
+		if (out.edgemarkerlist[index] == 0) {
+			ARRAY_SET(&graph->EA, index, FoldGraphEdgeAssignment,
+				FOLD_GRAPH_EDGE_ASSIGNMENT_JOIN);
+		} else {
+			ARRAY_SET(&graph->EA, index, FoldGraphEdgeAssignment,
+				FOLD_GRAPH_EDGE_ASSIGNMENT_BOUNDARY);
+		}
+	}
+
+	FOR_EACH(index, out.numberoftriangles) {
+		usize a = out.trianglelist[index * 3 + 0];
+		usize b = out.trianglelist[index * 3 + 1];
+		usize c = out.trianglelist[index * 3 + 2];
+		array_set(&graph->FV.data, index * 3 + 0, &a);
+		array_set(&graph->FV.data, index * 3 + 1, &b);
+		array_set(&graph->FV.data, index * 3 + 2, &c);
+		ARRAY_SET(&graph->FV.offsets, index, usize,
+			index * 3 + 3);
+	}
+
+	_triangulateio_destroy(&out);
+	if NOT(is_real) free(in.pointlist);
+	TRY(generate_fold_graph_step5(graph, context));
+	return OK;
+}
+
+static inline
+Error generate_fold_graph_step3(FoldGraph* graph,
+	struct GenerationContext* context)
+{
+	SET_CREATE(set, usize);
+	set.hash = usize_hash_identity;
+
+	ARRAY_CREATE(unique_vertices, Vector2);
+	TRY_OR_ELSE(array_resize(&unique_vertices, graph->VC.size),
+		array_destroy(&unique_vertices);
+		set_destroy(&set));
+
+	unique_vertices.size = 0;
+	usize unique_boundary_vertices = 0;
+	usize unique_interior_vertices = 0;
+	ARRAY_FOR_EACH(&graph->VC, vi, Vector2*, vc) {
+		isize ix = ISIZE(vc->x / context->cell_size);
+		isize iy = ISIZE(vc->y / context->cell_size);
+
+		bool is_duplicate = false;
+		for (int dx = -1; dx <= 1; dx++) {
+			for (int dy = -1; dy <= 1; dy++) {
+				usize cell = USIZE(hash_isize_pack2(ix + dx, iy + dy));
+				if (set_has(&set, &cell)) {
+					is_duplicate = true;
+					break;
+				}
+			}
+			if (is_duplicate) break;
+		}
+		if (is_duplicate) continue;
+
+		usize cell = USIZE(hash_isize_pack2(ix, iy));
+		TRY_OR_ELSE(set_add(&set, &cell),
+			array_destroy(&unique_vertices);
+			set_destroy(&set));
+
+		unique_vertices.size++;
+		array_set(&unique_vertices,
+			unique_vertices.size - 1, vc);
+
+		if (vc->x == 0.0 || vc->y == 0.0 ||
+			vc->x == 1.0 || vc->y == 1.0) {
+			unique_boundary_vertices++;
+		} else {
+			unique_interior_vertices++;
+		}
+	}
+
+	set_destroy(&set);
+	TRY_OR_ELSE(array_resize(&unique_vertices, unique_vertices.size),
+		array_destroy(&unique_vertices));
+
+	free(graph->VC.data);
+	graph->VC = unique_vertices;
+
+	if (unique_boundary_vertices <
+		context->min_boundary_vertices) {
+		return OK;
+	}
+	if (unique_interior_vertices <
+		context->min_interior_vertices) {
+		return OK;
+	}
+
+	TRY(generate_fold_graph_step4(graph, context));
+	return OK;
+}
+
+static inline
+Error generate_fold_graph_step2(FoldGraph* graph,
+	struct GenerationContext* context)
+{
+	RNG* rng = context->rng;
+	usize n1 = random_usize_in_range(rng,
+		context->min_boundary_vertices,
+		context->max_boundary_vertices);
+	usize n2 = random_usize_in_range(rng,
+		context->min_interior_vertices,
+		context->max_interior_vertices);
+	real offset = context->boundary_offset;
+
+	usize old_size = graph->VC.size;
+	TRY_ADD(old_size, n1); TRY_ADD(old_size + n1, n2);
+	TRY(array_resize(&graph->VC, old_size + n1 + n2));
+
+	FOR_EACH_IN_RANGE(index, old_size, old_size + n1) {
+		real t = random_real_in_range(rng, 0.0, 4.0);
+		usize side = MIN(USIZE(t), 3);
+		t -= side;
+		Vector2 v = {
+			.x = (side == 0) ? t
+				: (side == 1) ? 1.0
+				: (side == 2) ? t
+				: 0.0,
+			.y = (side == 0) ? 0.0
+				: (side == 1) ? t
+				: (side == 2) ? 1.0
+				: t
+		};
+		array_set(&graph->VC, index, &v);
+	}
+
+	FOR_EACH_IN_RANGE(index, old_size + n1, old_size + n1 + n2) {
+		Vector2 v = {
+			.x = random_real_in_range(rng, offset, 1.0 - offset),
+			.y = random_real_in_range(rng, offset, 1.0 - offset)};
+		array_set(&graph->VC, index, &v);
+	}
+
+	TRY(generate_fold_graph_step3(graph, context));
+	return OK;
+}
+
+static inline
+Error generate_fold_graph(FoldGraph* graph,
+	struct GenerationContext* context)
+{
+	TRY(array_resize(&graph->VC, 4));
+	ARRAY_SET(&graph->VC, 0, Vector2, { .x = 0.0, .y = 0.0 });
+	ARRAY_SET(&graph->VC, 1, Vector2, { .x = 1.0, .y = 0.0 });
+	ARRAY_SET(&graph->VC, 2, Vector2, { .x = 1.0, .y = 1.0 });
+	ARRAY_SET(&graph->VC, 3, Vector2, { .x = 0.0, .y = 1.0 });
+	TRY(generate_fold_graph_step2(graph, context));
+	return OK;
+}
+
+#undef REAL
+#define REAL(x) ((real)(x))
+Error fold_file_generate_lff(FoldFile* file,
+	const struct FoldFileGenerateLFFParameters* parameters)
+{
+	TRY(fold_file_recreate(file));
+	FoldFrame* key_frame = fold_file_get_key_frame(file);
+
+	FoldGraph* graph = &key_frame->graph;
+	graph->VC.element_size = sizeof(Vector2);
+
+	struct GenerationContext c;
+	c.parameters = *parameters;
+
+	c.min_boundary_vertices = CLAMP(c.min_boundary_vertices, 4, USIZE_MAX) - 4;
+	c.max_boundary_vertices = CLAMP(c.max_boundary_vertices, 4, USIZE_MAX) - 4;
+	c.max_boundary_vertices = MAX(c.min_boundary_vertices, c.max_boundary_vertices);
+	c.max_interior_vertices = MAX(c.min_interior_vertices, c.max_interior_vertices);
+	c.boundary_offset = CLAMP(c.boundary_offset, 0.0, 0.5);
+	c.cell_size = CLAMP(c.cell_size, 1.0 / 1024.0, 0.25);
+	c.kawasaki_error = REAL_RADIANS(c.kawasaki_error);
+	c.kawasaki_error = CLAMP(c.kawasaki_error, VECTOR2_EPSILON, REAL_MAX);
+
+	c.rng = NULL;
+	random_set_seed(c.rng, c.seed);
+	c.success = false;
+
+	while NOT(c.success) {
+		TRY(generate_fold_graph(graph, &c));
+	}
+
+	return OK;
+}

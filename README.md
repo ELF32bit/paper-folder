@@ -25,13 +25,13 @@ State | Module | Commentary
 🟨 | collections            | Set and Map are unordered.<br>
 ✅ | commands               | CLI commands (more incoming).<br>
 ✅ | definitions            | Modern, Rust-like syntax sugar.<br>
-❌ | fold_deserialization   | No support for SVG triangulation yet.<br>Math module needs BVH2 and Bezier2.<br>
-✅ | fold_generation        | Desperate for clever math optimizations.<br>Set Kawasaki error very high to see results!<br>
-❌ | fold_graph             | Work in progress! Basic methods only.<br>`fold_graph_VV_from_FV` see 2D example.<br>`fold_graph_VF_from_VV` convoluted walk.<br>`fold_graph_EF_from_FV` nasty projection.<br>`fold_graph_FV_*` family not complete.<br>
-✅ | fold_serialization     | SVG can support more display modes.<br>SVG does not respect `faceOrders` array.<br>
-❌ | fold_simulation        | Considering a different approach.<br>More research is necessary.<br>
-✅ | fold_specification     | Is extended with common mesh arrays.<br>`vertices_paint` 32-bit vertices colors.<br>`faces_material` supporting HTML colors.<br>`uvs_coords`, `uv2s_coords` for texturing.<br>`normals_coords` for 3D shading.<br>
-✅ | fold_validation        | Hashing can fail for generatable arrays.<br>`edgeOrders` can contain circular references.<br>`faceOrders` can contain circular references.<br>
+❌ | fold/deserialization   | No support for SVG triangulation yet.<br>Math module needs BVH2 and Bezier2.<br>
+✅ | fold/generation        | Desperate for clever math optimizations.<br>Set Kawasaki error very high to see results!<br>
+❌ | fold/graph             | Work in progress! Basic methods only.<br>`fold_graph_VV_from_FV` see 2D example.<br>`fold_graph_VF_from_VV` convoluted walk.<br>`fold_graph_EF_from_FV` nasty projection.<br>`fold_graph_FV_*` family not complete.<br>
+✅ | fold/serialization     | SVG can support more display modes.<br>SVG does not respect `faceOrders` array.<br>
+❌ | fold/simulation        | Considering a different approach.<br>More research is necessary.<br>
+✅ | fold/specification     | Is extended with common mesh arrays.<br>`vertices_paint` 32-bit vertices colors.<br>`faces_material` supporting HTML colors.<br>`uvs_coords`, `uv2s_coords` for texturing.<br>`normals_coords` for 3D shading.<br>
+✅ | fold/validation        | Hashing can fail for generatable arrays.<br>`edgeOrders` can contain circular references.<br>`faceOrders` can contain circular references.<br>
 🟨 | math                   | Needs full BVH2, BVH3 accelerators.<br>Triangle/Polygon helpers would be nice.<br>
 
 ## Building the project

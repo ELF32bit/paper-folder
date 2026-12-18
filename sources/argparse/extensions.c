@@ -10,10 +10,8 @@ void argparse_parse_array_strings(
 {
 	Array* array = (Array*)option->value;
 	STRING_BUFFER_RAW(value, buffer, array->element_size);
-
-	TRY_OR_ERROR(
-		array_append(array, buffer),
-			exit(EXIT_FAILURE));
+	TRY_OR_ERROR(array_append(array, buffer),
+		exit(EXIT_FAILURE));
 }
 
 /* TODO: parse optional ranges like 0-10 */
@@ -40,7 +38,7 @@ void argparse_parse_array_usize_range(
 	}
 
 	usize element = USIZE(number);
-	TRY_OR_ERROR(
-		array_append((Array*)option->value, &element),
-			exit(EXIT_FAILURE));
+	Array* array = (Array*)option->value;
+	TRY_OR_ERROR(array_append(array, &element),
+		exit(EXIT_FAILURE));
 }

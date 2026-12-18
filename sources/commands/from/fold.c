@@ -1,0 +1,41 @@
+#include "fold.h"
+
+int command_from_fold(int argc, const char* argv[]) {
+	struct CommandFromFOLDArgs args;
+	command_from_fold_args_default(&args);
+
+	struct ArgparseOption options[] = {
+		OPTION_GROUP("Options"),
+
+		OPTION_STRING('o', "output", &args.output,
+			"path to the FOLD destination"),
+
+		OPTION_BOOL('p', "pretty", &args.pretty,
+			"beautify the FOLD output"),
+
+		OPTION_GROUP("Other Options"),
+		OPTION_HELP,
+		OPTION_END
+	};
+
+	struct Argparse argparse;
+	argparse_create(&argparse, options, 0);
+
+	argparse_describe(&argparse,
+		EXECUTABLE " from <input> [options]",
+		"...",
+		NULL);
+
+	argc = argparse_parse(&argparse, argc, argv);
+	if (argc > 1) {
+		fprintf(stderr, TOO_MANY_ARGUMENTS_ERROR);
+		//argparse_help(&argparse);
+		return EXIT_FAILURE;
+	}
+
+	args.input = (argc == 1) ? argv[0] : NULL;
+	Error result = execute_from_fold(&args);
+
+	return IS_ERROR(result)
+		? EXIT_FAILURE : EXIT_SUCCESS;
+}
