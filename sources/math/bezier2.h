@@ -642,7 +642,7 @@ Bezier2Vertices bezier2_tessellate_uniform(Bezier2 c,
 }
 
 Bezier2Vertices bezier2_tessellate_adaptive(Bezier2 c,
-	real flatness, real min_segment_length);
+	real min_segment_length, real max_segment_height);
 
 /* ========================================================================= */
 /* Hashing                                                                   */

@@ -29,8 +29,11 @@ int execute(int argc, const char* argv[]);
 static inline
 void _command_all_print_error(const char* error) {
 	fprintf(stderr,
-		ANSI_COLOR_BOLD ANSI_COLOR_FUCHSIA "ERROR" ANSI_COLOR_RESET ":"
-		" " ANSI_COLOR_FUCHSIA "%s" ANSI_COLOR_RESET "\n", error);
+		ANSI_COLOR_BOLD ANSI_COLOR_FUCHSIA
+		"ERROR" ANSI_COLOR_RESET ": "
+		ANSI_COLOR_FUCHSIA
+		"%s" ANSI_COLOR_RESET "\n",
+			error);
 }
 
 /* Inspection Commands */
@@ -43,17 +46,20 @@ CommandFunction command_transform;
 CommandFunction command_triangulate;
 CommandFunction command_clear;
 
-/* Experimental */
-CommandFunction command_generate;
+/* Generation Commands */
+CommandFunction command_generate_lff;
+CommandFunction command_generate_lff4;
+CommandFunction command_generate_lff6;
+CommandFunction command_generate_lff8;
 
 /* Convert From */
-CommandFunction command_from;
+CommandFunction command_from_fold;
 CommandFunction command_from_json;
 CommandFunction command_from_svg;
 CommandFunction command_from_obj;
 
 /* Convert To */
-CommandFunction command_to;
+CommandFunction command_to_fold;
 CommandFunction command_to_json;
 CommandFunction command_to_svg;
 CommandFunction command_to_obj;
@@ -61,12 +67,12 @@ CommandFunction command_to_obj;
 static const struct Command commands[] = {
 	{
 		"Inspection Commands",
-			"describe", "describe file properties",
+			"describe", "describe properties",
 				command_describe
 	},
 	{
 		"Inspection Commands",
-			"validate", "validate file frames",
+			"validate", "validate frames",
 				command_validate
 	},
 	{
@@ -91,13 +97,30 @@ static const struct Command commands[] = {
 	},
 	{
 		"Generation Commands",
-			"generate", "locally flat-foldable crease pattern",
-				command_generate
+			"generate-lff", "flat-foldable crease pattern",
+				command_generate_lff
 	},
+	{
+		"Generation Commands",
+			"generate-lff4", "flat-foldable square grid patterns",
+				command_generate_lff4
+	},
+	/* TODO: remove or keep
+	{
+		"Generation Commands",
+			"generate-lff6", "flat-foldable hexagonal grid patterns",
+				command_generate_lff6
+	},
+	{
+		"Generation Commands",
+			"generate-lff8", "flat-foldable octogonal grid patterns",
+				command_generate_lff8
+	},
+	*/
 	{
 		"Conversion From",
 			"from", "from FOLD file (pipeable)",
-				command_from
+				command_from_fold
 	},
 	{
 		"Conversion From",
@@ -117,7 +140,7 @@ static const struct Command commands[] = {
 	{
 		"Conversion To",
 			"to", "to FOLD file (pipeable)",
-				command_to
+				command_to_fold
 	},
 	{
 		"Conversion To",

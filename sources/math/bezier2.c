@@ -183,12 +183,12 @@ real _bezier2_get_approximate_length2(Bezier2 curve) {
 
 static inline
 void _bezier2_tessellate_adaptive_recursive(Bezier2 c,
-	real flatness2, real min_segment_length2, Bezier2Vertices* vertices,
-	int depth)
+	real min_segment_length2, real max_segment_height2,
+	Bezier2Vertices* vertices, int depth)
 {
 	if (vertices->count >= BEZIER2_MAX_VERTICES) return;
 	if (depth >= BEZIER2_MAX_TESSELLATION_DEPTH ||
-		bezier2_get_flatness2(c) <= flatness2 ||
+		bezier2_get_flatness2(c) <= max_segment_height2 ||
 		_bezier2_get_approximate_length2(c) <= min_segment_length2) {
 		vertices->points[vertices->count++] = c.p3;
 		return;
@@ -198,25 +198,26 @@ void _bezier2_tessellate_adaptive_recursive(Bezier2 c,
 	bezier2_split(c, 0.5, &left, &right);
 
 	_bezier2_tessellate_adaptive_recursive(left,
-		flatness2, min_segment_length2, vertices,
+		min_segment_length2, max_segment_height2, vertices,
 		depth + 1);
 
 	_bezier2_tessellate_adaptive_recursive(right,
-		flatness2, min_segment_length2, vertices,
+		min_segment_length2, max_segment_height2, vertices,
 		depth + 1);
 }
 
 Bezier2Vertices bezier2_tessellate_adaptive(Bezier2 c,
-	real flatness, real min_segment_length)
+	real min_segment_length, real max_segment_height)
 {
-	ASSERT(flatness >= 0.0);
 	ASSERT(min_segment_length >= 0.0);
+	ASSERT(max_segment_height >= 0.0);
 	Bezier2Vertices vertices;
 	vertices.count = 0;
 
 	vertices.points[vertices.count++] = c.p0;
-	_bezier2_tessellate_adaptive_recursive(c, flatness * flatness,
+	_bezier2_tessellate_adaptive_recursive(c,
 		min_segment_length * min_segment_length,
+		max_segment_height * max_segment_height,
 		&vertices, 1);
 
 	return vertices;

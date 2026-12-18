@@ -98,6 +98,23 @@ void array_set(Array* array, usize index, const void* element) {
 /* Methods                                                                   */
 /* ========================================================================= */
 
+Error array_align_capacity(Array* array) {
+	ASSERT(NOT(array->is_view));
+
+	usize new_capacity =
+		usize_align_base2(array->capacity, ARRAY_MIN_CAPACITY);
+	if (new_capacity == 0) return ERROR_INTEGER_OVERFLOW;
+
+	TRY_MULTIPLY(new_capacity, array->element_size);
+	void* new_data = realloc(array->data,
+		new_capacity * array->element_size);
+	TRY_NEW_MEMORY(new_data);
+
+	array->data = new_data;
+	array->capacity = new_capacity;
+	return OK;
+}
+
 Error array_resize(Array* array, usize size) {
 	ASSERT(NOT(array->is_view));
 
@@ -111,7 +128,7 @@ Error array_resize(Array* array, usize size) {
 	void* new_data = realloc(array->data, size * array->element_size);
 	if (new_data == NULL && size > 0) return ERROR_OUT_OF_MEMORY;
 
-	/* IMPORTANT: safely clearing out of bounds memory */
+	/* IMPORTANT: clearing out of bounds memory */
 	if (size > old_size) {
 		memset((u8*)new_data + old_size * array->element_size, 0,
 			(size - old_size) * array->element_size);
@@ -170,81 +187,6 @@ Error array_copy_view(Array* array) {
 	return array_copy(array, &view);
 }
 
-Error array_align_capacity(Array* array) {
-	ASSERT(NOT(array->is_view));
-
-	usize new_capacity =
-		usize_align_base2(array->capacity, ARRAY_MIN_CAPACITY);
-	if (new_capacity == 0) return ERROR_INTEGER_OVERFLOW;
-
-	TRY_MULTIPLY(new_capacity, array->element_size);
-	void* new_data = realloc(array->data,
-		new_capacity * array->element_size);
-	TRY_NEW_MEMORY(new_data);
-
-	array->data = new_data;
-	array->capacity = new_capacity;
-	return OK;
-}
-
-Error array_shrink_capacity(Array* array) {
-	TRY(array_resize(array, array->size));
-	return OK;
-}
-
-Error array_insert(Array* array, usize index, const void* element) {
-	ASSERT(NOT(array->is_view));
-	ASSERT(index <= array->size);
-	ASSERT(element != NULL);
-
-	u8 buffer[array->element_size];
-	if (array->destroy == NULL) {
-		memcpy(buffer, element, array->element_size);
-		element = buffer;
-	} else if (array->data != NULL) {
-		TRY_MEMORY_REGIONS_OR_ERROR(
-			(u8*)_array_get(array, 0),
-			(u8*)_array_get(array, array->capacity),
-			(u8*)element, (u8*)element + array->element_size,
-			ASSERT_ERROR(false, "element overlaps managed array memory"));
-	}
-
-	if (array->size == array->capacity) {
-		usize new_capacity;
-		if (array->capacity == 0) {
-			new_capacity = ARRAY_MIN_CAPACITY;
-		} else {
-			TRY_MULTIPLY(array->capacity, 2);
-			new_capacity = array->capacity * 2;
-		}
-
-		TRY_MULTIPLY(new_capacity, array->element_size);
-		void* new_data = realloc(array->data,
-			new_capacity * array->element_size);
-		TRY_NEW_MEMORY(new_data);
-
-		array->data = new_data;
-		array->capacity = new_capacity;
-	}
-
-	usize move_size = array->size - index;
-	void* old_element = _array_get(array, index);
-	if (move_size > 0) {
-		void* next_element = _array_get(array, index + 1);
-		memmove(next_element, old_element,
-			move_size * array->element_size);
-	}
-
-	memcpy(old_element, element, array->element_size);
-
-	array->size++;
-	return OK;
-}
-
-Error array_append(Array* array, const void* element) {
-	return array_insert(array, array->size, element);
-}
-
 Error array_append_array(Array* array, const Array* another) {
 	ASSERT(array->element_size == another->element_size);
 	ASSERT(array->destroy == another->destroy);
@@ -295,22 +237,53 @@ Error array_append_array(Array* array, const Array* another) {
 	return OK;
 }
 
-void array_remove(Array* array, usize index) {
+Error array_insert(Array* array, usize index, const void* element) {
 	ASSERT(NOT(array->is_view));
+	ASSERT(index <= array->size);
+	ASSERT(element != NULL);
 
-	void* element = array_get(array, index);
-	if (array->destroy != NULL) {
-		array->destroy(element);
+	u8 buffer[array->element_size];
+	if (array->destroy == NULL) {
+		memcpy(buffer, element, array->element_size);
+		element = buffer;
+	} else if (array->data != NULL) {
+		TRY_MEMORY_REGIONS_OR_ERROR(
+			(u8*)_array_get(array, 0),
+			(u8*)_array_get(array, array->capacity),
+			(u8*)element, (u8*)element + array->element_size,
+			ASSERT_ERROR(false, "element overlaps managed array memory"));
 	}
 
-	usize move_size = array->size - index - 1;
+	if (array->size == array->capacity) {
+		usize new_capacity;
+		if (array->capacity == 0) {
+			new_capacity = ARRAY_MIN_CAPACITY;
+		} else {
+			TRY_MULTIPLY(array->capacity, 2);
+			new_capacity = array->capacity * 2;
+		}
+
+		TRY_MULTIPLY(new_capacity, array->element_size);
+		void* new_data = realloc(array->data,
+			new_capacity * array->element_size);
+		TRY_NEW_MEMORY(new_data);
+
+		array->data = new_data;
+		array->capacity = new_capacity;
+	}
+
+	usize move_size = array->size - index;
+	void* old_element = _array_get(array, index);
 	if (move_size > 0) {
-		void* next_element = array_get(array, index + 1);
-		memmove(element, next_element,
+		void* next_element = _array_get(array, index + 1);
+		memmove(next_element, old_element,
 			move_size * array->element_size);
 	}
 
-	array->size--;
+	memcpy(old_element, element, array->element_size);
+
+	array->size++;
+	return OK;
 }
 
 void array_remove_range(Array* array, usize start, usize end) {

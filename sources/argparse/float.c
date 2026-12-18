@@ -5,7 +5,7 @@
 #include <math.h>
 
 static inline
-float _argparse_parse_float(
+float argparse_parse_float(
 	const struct ArgparseOption* option, const char* value)
 {
 	errno = 0;
@@ -23,7 +23,7 @@ float _argparse_parse_float(
 }
 
 static inline
-double _argparse_parse_double(
+double argparse_parse_double(
 	const struct ArgparseOption* option, const char* value)
 {
 	errno = 0;
@@ -41,7 +41,7 @@ double _argparse_parse_double(
 }
 
 static inline
-long double _argparse_parse_long_double(
+long double argparse_parse_long_double(
 	const struct ArgparseOption* option, const char* value)
 {
 	errno = 0;
@@ -61,23 +61,23 @@ long double _argparse_parse_long_double(
 void argparse_parse_f32(
 	const struct ArgparseOption* option, const char* value)
 {
-	*(f32*)option->value = F32(_argparse_parse_float(option, value));
+	*(f32*)option->value = F32(argparse_parse_float(option, value));
 }
 
 void argparse_parse_f64(
 	const struct ArgparseOption* option, const char* value)
 {
-	*(f64*)option->value = F64(_argparse_parse_double(option, value));
+	*(f64*)option->value = F64(argparse_parse_double(option, value));
 }
 
 void argparse_parse_real(
 	const struct ArgparseOption* option, const char* value)
 {
 	if (sizeof(real) == sizeof(f32)) {
-		*(real*)option->value = REAL(_argparse_parse_float(option, value));
+		*(real*)option->value = REAL(argparse_parse_float(option, value));
 	} else if (sizeof(real) == sizeof(f64)) {
-		*(real*)option->value = REAL(_argparse_parse_double(option, value));
+		*(real*)option->value = REAL(argparse_parse_double(option, value));
 	} else if (sizeof(real) == sizeof(long double)) {
-		*(real*)option->value = REAL(_argparse_parse_long_double(option, value));
+		*(real*)option->value = REAL(argparse_parse_long_double(option, value));
 	} else *(real*)option->value = REAL(0.0);
 }

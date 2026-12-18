@@ -4,7 +4,7 @@
 #include <inttypes.h>
 
 static inline
-intmax_t _argparse_parse_signed(
+intmax_t argparse_parse_intmax(
 	const struct ArgparseOption* option, const char* value,
 		intmax_t min, intmax_t max)
 {
@@ -23,7 +23,7 @@ intmax_t _argparse_parse_signed(
 }
 
 static inline
-uintmax_t _argparse_parse_unsigned(
+uintmax_t argparse_parse_uintmax(
 	const struct ArgparseOption* option, const char* value,
 		uintmax_t max)
 {
@@ -53,18 +53,18 @@ uintmax_t _argparse_parse_unsigned(
 void argparse_parse_##type( \
 	const struct ArgparseOption* option, const char* value) \
 { \
-	*(type*)option->value = TYPE(_argparse_parse_##suffix( \
+	*(type*)option->value = TYPE(argparse_parse_##suffix( \
 		option, value, __VA_ARGS__)); \
 }
 
-GENERATE(i8, I8, signed, I8_MIN, I8_MAX)
-GENERATE(i16, I16, signed, I16_MIN, I16_MAX)
-GENERATE(i32, I32, signed, I32_MIN, I32_MAX)
-GENERATE(i64, I64, signed, I64_MIN, I64_MAX)
-GENERATE(isize, ISIZE, signed, ISIZE_MIN, ISIZE_MAX)
+GENERATE(i8, I8, intmax, I8_MIN, I8_MAX)
+GENERATE(i16, I16, intmax, I16_MIN, I16_MAX)
+GENERATE(i32, I32, intmax, I32_MIN, I32_MAX)
+GENERATE(i64, I64, intmax, I64_MIN, I64_MAX)
+GENERATE(isize, ISIZE, intmax, ISIZE_MIN, ISIZE_MAX)
 
-GENERATE(u8, U8, unsigned, U8_MAX)
-GENERATE(u16, U16, unsigned, U16_MAX)
-GENERATE(u32, U32, unsigned, U32_MAX)
-GENERATE(u64, U64, unsigned, U64_MAX)
-GENERATE(usize, USIZE, unsigned, USIZE_MAX)
+GENERATE(u8, U8, uintmax, U8_MAX)
+GENERATE(u16, U16, uintmax, U16_MAX)
+GENERATE(u32, U32, uintmax, U32_MAX)
+GENERATE(u64, U64, uintmax, U64_MAX)
+GENERATE(usize, USIZE, uintmax, USIZE_MAX)

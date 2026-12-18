@@ -79,12 +79,12 @@ void array_set_start(Array* array, const void* element) {
 
 static inline
 void* array_get_end(const Array* array) {
-	return array_get(array, array->size - 1);
+	return array_get(array, TRY_SAFE(array->size - 1));
 }
 
 static inline
 void array_set_end(Array* array, const void* element) {
-	array_set(array, array->size - 1, element);
+	array_set(array, TRY_SAFE(array->size - 1), element);
 }
 
 #define ARRAY_SET_END(array, index, type, ...) do { \
@@ -96,19 +96,25 @@ void array_set_end(Array* array, const void* element) {
 /* Methods                                                                   */
 /* ========================================================================= */
 
+Error array_align_capacity(Array* array);
 Error array_resize(Array* array, usize size);
+
+static inline
+Error array_shrink_capacity(Array* array) {
+	return array_resize(array, array->size);
+}
 
 #define Array_copy array_copy
 Error array_copy(Array* array, const Array* source);
 Error array_copy_view(Array* array);
 
-Error array_align_capacity(Array* array);
-Error array_shrink_capacity(Array* array);
-
+Error array_append_array(Array* array, const Array* another);
 Error array_insert(Array* array, usize index, const void* element);
 
-Error array_append(Array* array, const void* element);
-Error array_append_array(Array* array, const Array* another);
+static inline
+Error array_append(Array* array, const void* element) {
+	return array_insert(array, array->size, element);
+}
 
 #define ARRAY_APPEND(array, type, ...) do { \
 	type _element = (type){__VA_ARGS__}; \
@@ -125,11 +131,14 @@ Error array_append_array(Array* array, const Array* another);
 	TRY_OR_ERROR(array_append((array), &_element), execute); \
 } while (0)
 
-void array_remove(Array* array, usize index);
 void array_remove_range(Array* array, usize start, usize end);
-
 void array_reverse_range(Array* array, usize start, usize end);
 void array_shift_range(Array* array, isize shift, usize start, usize end);
+
+static inline
+void array_remove(Array* array, usize index) {
+	array_remove_range(array, index, TRY_SAFE(index + 1));
+}
 
 static inline
 void array_reverse(Array* array) {
